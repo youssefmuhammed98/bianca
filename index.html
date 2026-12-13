@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>فلوسي — حاسبة الراتب والمصاريف ٢٠٢٦</title>
+<title>Auskommen — Gehalt, Ausgaben, Überblick 2026</title>
 <meta name="theme-color" content="#0d3b3f">
-<meta name="description" content="German gross-to-net salary, expenses and monthly savings. Arabic, English and German. Works offline.">
+<meta name="description" content="Auskommen: German gross-to-net salary, monthly expenses, yearly overview. Arabic, English and German. Works offline.">
 <!-- Every path is relative so the app works at a domain root and under /repo-name/ alike. -->
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/icons/icon-192.png" sizes="192x192">
@@ -16,11 +16,11 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">
-    <span class="brand-mark" aria-hidden="true">€</span>
+  <div class="wordmark">
+    <span id="brandMark" aria-hidden="true"></span>
     <div>
-      <h1 id="appName">فلوسي</h1>
-      <p id="appTag">ألمانيا ٢٠٢٦</p>
+      <h1 class="name" id="appName">Auskommen</h1>
+      <span class="sub" id="appTag">Gut auskommen</span>
     </div>
   </div>
   <div class="lang" id="langSwitch" role="group" aria-label="Language">
@@ -35,6 +35,9 @@
 <nav class="tabbar" id="tabbar" role="tablist" aria-label="Sections"></nav>
 
 <script src="./assets/core.js"></script>
+<script src="./assets/lang-ar.js"></script>
+<script src="./assets/lang-en.js"></script>
+<script src="./assets/lang-de.js"></script>
 <script src="./assets/app.js"></script>
 </body>
 </html>

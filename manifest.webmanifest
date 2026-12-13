@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "فلوسي — Gehalt & Ausgaben 2026",
-  "short_name": "فلوسي",
-  "description": "German gross-to-net salary calculator, daily expenses and monthly savings. Arabic, English, German.",
+  "name": "Auskommen — Gehalt, Ausgaben, Überblick",
+  "short_name": "Auskommen",
+  "description": "Auskommen: German gross-to-net salary, monthly expenses and a yearly overview. Arabic, English, German.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",

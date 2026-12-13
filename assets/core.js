@@ -108,6 +108,40 @@
     return floorEuro(tax);
   }
 
+  // Marginal rate at a given taxable income: the rate on the last euro.
+  function marginalRate(zvE) {
+    var x = floorEuro(zvE);
+    var t = PARAMS.tariff;
+    if (x <= t.gfb) return 0;
+    if (x <= t.z2end) { var y = (x - t.gfb) / 10000; return (2 * t.a2 * y + t.b2) / 10000; }
+    if (x <= t.z3end) { var z = (x - t.z2end) / 10000; return (2 * t.a3 * z + t.b3) / 10000; }
+    if (x <= t.z4end) return t.r4;
+    return t.r5;
+  }
+
+  // Which of the five tariff zones a taxable income falls in (1..5).
+  function zoneOf(zvE) {
+    var x = floorEuro(zvE);
+    var t = PARAMS.tariff;
+    if (x <= t.gfb) return 1;
+    if (x <= t.z2end) return 2;
+    if (x <= t.z3end) return 3;
+    if (x <= t.z4end) return 4;
+    return 5;
+  }
+
+  // The five zones with their income range and marginal-rate band, for display.
+  function zones() {
+    var t = PARAMS.tariff;
+    return [
+      { n: 1, from: 0, to: t.gfb, rate: '0' },
+      { n: 2, from: t.gfb + 1, to: t.z2end, rate: '14–24' },
+      { n: 3, from: t.z2end + 1, to: t.z3end, rate: '24–42' },
+      { n: 4, from: t.z3end + 1, to: t.z4end, rate: '42' },
+      { n: 5, from: t.z4end + 1, to: null, rate: '45' }
+    ];
+  }
+
   // § 32a Abs. 5 EStG (Splitting)
   function tariffSplitting(zvE) {
     var half = floorEuro(floorEuro(zvE) / 2);
@@ -176,7 +210,16 @@
       lst = tariff(zvjb);
     }
     lst = floorEuro(lst);
-    return { jahresLohnsteuer: lst, zvjb: floorEuro(zvjb), vorsorgepauschale: vp };
+    return {
+      jahresLohnsteuer: lst,
+      zvjb: floorEuro(zvjb),
+      vorsorgepauschale: vp,
+      allowances: {
+        an: (sk >= 1 && sk <= 5) ? PARAMS.anPauschbetrag : 0,
+        sa: (sk >= 1 && sk <= 5) ? PARAMS.saPauschbetrag : 0,
+        entlastung: sk === 2 ? PARAMS.entlastungAlleinerziehend + PARAMS.entlastungWeiteresKind * Math.max(0, (opts.children || 0) - 1) : 0
+      }
+    };
   }
 
   function floorCents(x) { return Math.floor(x * 100 + 1e-6) / 100; }
@@ -272,6 +315,9 @@
       },
       detail: {
         zvjb: lst.zvjb,
+        allowances: lst.allowances,
+        zone: zoneOf(lst.zvjb),
+        marginalRate: marginalRate(lst.zvjb),
         vorsorgepauschale: lst.vorsorgepauschale.total,
         vorsorgeParts: lst.vorsorgepauschale,
         rates: sv.rates,
@@ -294,6 +340,9 @@
     BUNDESLAENDER: BUNDESLAENDER,
     tariff: tariff,
     tariffSplitting: tariffSplitting,
+    marginalRate: marginalRate,
+    zoneOf: zoneOf,
+    zones: zones,
     vorsorgepauschale: vorsorgepauschale,
     pvEmployeeRate: pvEmployeeRate,
     lohnsteuerJahr: lohnsteuerJahr,

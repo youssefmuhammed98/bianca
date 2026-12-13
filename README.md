@@ -1,4 +1,4 @@
-# فلوسي / My Money / Mein Geld
+# Auskommen
 
 An installable web app for people in Germany: gross-to-net salary with every deduction broken
 out, daily expenses, and what you saved this month. Arabic, English and German, one switch in

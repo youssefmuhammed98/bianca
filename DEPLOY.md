@@ -7,7 +7,7 @@ The app is plain static files, so there is no build step and nothing to compile.
 
 1. Sign in at https://github.com (or create the account first).
 2. Top right, **+** → **New repository**.
-3. Repository name: `flousy` (this becomes the address, so pick the spelling deliberately).
+3. Repository name: `auskommen` (this becomes the address, so pick the spelling deliberately).
 4. Visibility: **Public**. GitHub Pages on a free plan only publishes from a public repository,
    and the published site is public either way. The repository holds no personal data: the app
    stores the salary and expenses only in the visitor's own browser.
@@ -18,7 +18,7 @@ The app is plain static files, so there is no build step and nothing to compile.
 
 1. On the empty repository page, click **uploading an existing file** (or **Add file** →
    **Upload files**).
-2. Drag in the contents of the `flousy` folder, not the folder itself:
+2. Drag in the contents of the `auskommen` folder, not the folder itself:
 
 ```
 index.html
@@ -48,7 +48,7 @@ names start with an underscore.
 4. Wait about a minute, then reload the page. GitHub shows the address:
 
 ```
-https://<username>.github.io/flousy/
+https://<username>.github.io/auskommen/
 ```
 
 5. Open it. If it shows a 404 for a minute or two, that is normal for a first publish: wait and
@@ -61,7 +61,7 @@ https://<username>.github.io/flousy/
    iOS: Share → **Add to Home Screen**.
 3. Open the installed app once while online, then turn on airplane mode and open it again. It
    must still open and calculate. That proves the service worker cached everything under the
-   `/flousy/` subpath.
+   `/auskommen/` subpath.
 4. Share the address with whoever should have it. Anyone with the link can open the app; the
    numbers they type stay on their own phone.
 
