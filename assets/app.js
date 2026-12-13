@@ -535,6 +535,7 @@
         '<div><div class="bname">' + esc(b.name || catName(b.cat)) + '</div><div class="' + metaCls + '">' + esc(meta) + ' · ' + esc(catName(b.cat)) + '</div></div>' +
         '<div class="bamt">' + num(b.amount) + ' €</div>' +
         '<button class="paid' + (isPaid ? ' on' : '') + '" data-bill="' + b.id + '" aria-label="' + esc(t('spend.billPaid')) + '">✓</button>' +
+        '<button class="del" data-delbill="' + b.id + '" aria-label="' + esc(t('spend.billDelete')) + '">×</button>' +
         '</div>';
     }).join('');
   }
@@ -613,6 +614,13 @@
       if (!amount || amount <= 0) return;
       S.bills.push({ id: 'b' + Date.now() + Math.random().toString(16).slice(2, 6), name: name, amount: Math.round(amount * 100) / 100, day: day, cat: cat, paid: {} });
       draft.billOpen = false; save(); render();
+    });
+    var delButtons = app.querySelectorAll('[data-delbill]');
+    Array.prototype.forEach.call(delButtons, function (btn) {
+      btn.addEventListener('click', function () {
+        S.bills = S.bills.filter(function (b) { return b.id !== btn.dataset.delbill; });
+        save(); render();
+      });
     });
     var paidButtons = app.querySelectorAll('[data-bill]');
     Array.prototype.forEach.call(paidButtons, function (btn) {
@@ -830,8 +838,22 @@
             '<ul class="src-list">' + sources + '</ul></div></details>' +
         '</div>' +
 
+        '<div class="card"><h2>' + esc(t('law.wipe')) + '</h2>' +
+          '<p class="hint" style="margin-top:0">' + esc(t('law.wipeHint')) + '</p>' +
+          '<button class="link-row" id="wipe" style="color:var(--clay)">' + esc(t('law.wipe')) + '<span class="chev">›</span></button>' +
+          '<p class="hint" id="wipeMsg" aria-live="polite"></p></div>' +
+
         '<p class="disclaimer">' + esc(t('law.disc')) + '</p>' +
       '</section>';
+
+    var wipe = document.getElementById('wipe');
+    if (wipe) wipe.addEventListener('click', function () {
+      if (!window.confirm(t('law.wipeConfirm'))) return;
+      try { localStorage.removeItem(STORE); localStorage.removeItem(OLD_STORE); } catch (e) { /* ignore */ }
+      S = defaults();
+      S.lang = document.documentElement.lang || 'ar';
+      render();
+    });
   }
 
   /* ---------------- wiring ---------------- */

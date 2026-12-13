@@ -83,6 +83,11 @@ window.AUSKOMMEN_LANG.en = {
   'spend.billOverdue': 'due {day} · overdue',
   'spend.billPaid': 'paid',
   'spend.billEmpty': 'No bills yet. Add the rent first.',
+  'spend.billDelete': 'Delete bill',
+  'law.wipe': 'Delete all data',
+  'law.wipeHint': 'Salary, expenses and bills are removed from this phone. It cannot be undone.',
+  'law.wipeConfirm': 'Delete everything on this phone?',
+  'law.wiped': 'Deleted. The app is back to a clean start.',
 
   'month.saved': 'Saved this month',
   'month.savedSub': 'out of {earned} € income · {pct} kept',

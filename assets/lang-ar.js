@@ -83,6 +83,11 @@ window.AUSKOMMEN_LANG.ar = {
   'spend.billOverdue': 'يوم {day} · فاتت',
   'spend.billPaid': 'مدفوعة',
   'spend.billEmpty': 'لسه مفيش فواتير. ضيف الإيجار الأول.',
+  'spend.billDelete': 'احذف الفاتورة',
+  'law.wipe': 'امسح كل البيانات',
+  'law.wipeHint': 'المرتب والمصاريف والفواتير كلها بتتمسح من التليفون. مش ممكن نرجّعها.',
+  'law.wipeConfirm': 'متأكد؟ كل البيانات هتتمسح من التليفون خلاص.',
+  'law.wiped': 'اتمسحت. التطبيق رجع زي الجديد.',
 
   'month.saved': 'وفرت الشهر ده',
   'month.savedSub': 'من {earned} € دخل · {pct} وفرتهم',

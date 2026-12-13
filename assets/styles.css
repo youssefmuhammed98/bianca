@@ -393,7 +393,7 @@ html[dir="ltr"] .switch input:checked + span::after { transform: translateX(20px
 
 /* ---------------- bills ---------------- */
 .bill {
-  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px;
+  display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 8px;
   padding: 12px 0; border-bottom: 1px solid var(--line-2);
 }
 .bill:last-child { border-bottom: 0; }
@@ -401,6 +401,7 @@ html[dir="ltr"] .switch input:checked + span::after { transform: translateX(20px
 .bill .bmeta { font-size: 11px; color: var(--mute); }
 .bill .bmeta.soon { color: var(--clay); font-weight: 600; }
 .bill .bamt { font-weight: 600; font-variant-numeric: tabular-nums; font-size: 14px; }
+.bill .del { border: 0; background: transparent; color: var(--mute); font-size: 15px; cursor: pointer; padding: 4px 2px; line-height: 1; }
 .bill .paid {
   width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line);
   background: transparent; color: transparent; cursor: pointer; display: grid; place-items: center;

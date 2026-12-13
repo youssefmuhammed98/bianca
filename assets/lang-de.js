@@ -83,6 +83,11 @@ window.AUSKOMMEN_LANG.de = {
   'spend.billOverdue': 'am {day}. · überfällig',
   'spend.billPaid': 'bezahlt',
   'spend.billEmpty': 'Noch keine Rechnungen. Tragen Sie zuerst die Miete ein.',
+  'spend.billDelete': 'Rechnung löschen',
+  'law.wipe': 'Alle Daten löschen',
+  'law.wipeHint': 'Gehalt, Ausgaben und Rechnungen werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.',
+  'law.wipeConfirm': 'Wirklich alles auf diesem Gerät löschen?',
+  'law.wiped': 'Gelöscht. Die App startet wieder leer.',
 
   'month.saved': 'Diesen Monat gespart',
   'month.savedSub': 'von {earned} € Einnahmen · {pct} behalten',
