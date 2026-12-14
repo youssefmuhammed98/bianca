@@ -4,18 +4,23 @@
 (function () {
   'use strict';
 
+  var G = window.GeldCore;
+  var pn = function (v) { return G ? G.parseNum(v) : Number(v); };
+  var pz = function (v) { return G ? G.num0(v) : (Number(v) || 0); };
+  var has = function (v) { return G ? G.isNum(v) : (v !== '' && v != null && isFinite(Number(v))); };
+
   var M = {
     ar: {
       back: 'رجوع',
       tools: 'الأدوات',
       toolsSub: 'تلات أدوات: كشف المصاريف، فرق المعاش، وبنود الضريبة لعام 2026.',
       taxName: 'روافع الضريبة 2026',
-      taxTag: 'Steuerhebel',
+      taxTag: 'روافع الضريبة · Steuerhebel',
       nbName: 'فحص كشف المصاريف',
-      nbTag: 'Nebenkostenabrechnung',
+      nbTag: 'كشف المصاريف · Nebenkostenabrechnung',
       nbWhat: 'تحط بنود الكشف بإيدك، والتطبيق يقولك البند مسموح ولا لأ، والقسمة صح ولا غلط، وميعاد الاعتراض لسه مفتوح ولا لأ. من غير ما ترفع الورقة لأي حد.',
       rvName: 'فرق المعاش',
-      rvTag: 'Rentenlücke',
+      rvTag: 'فرق المعاش · Rentenlücke',
       rvWhat: 'تدخل أرقام ورقة المعاش وتشوف السنة الناقصة بتكلفك كام، ولو عايز تشتريها بتدفع كام.',
       nbPeriod: 'نهاية فترة الحساب',
       nbReceived: 'الكشف وصلك إمتى',
@@ -32,11 +37,11 @@
       nbCo2Hint: 'لو مكتوبة في الكشف. سيبها فاضية لو مش موجودة.',
       nbCheck: 'افحص الكشف',
       nbFindings: 'النتيجة',
-      nbNoFindings: 'مفيش حاجة واضحة مخالفة في اللي دخلته. ده مش معناه إن الكشف سليم ١٠٠٪، بس مفيش مخالفة ظاهرة للقواعد اللي التطبيق بيعرفها.',
+      nbNoFindings: 'مفيش حاجة واضحة مخالفة في اللي دخلته. ده مش معناه إن الكشف سليم 100%، بس مفيش مخالفة ظاهرة للقواعد اللي التطبيق بيعرفها.',
       nbDeadlineOk: 'ميعاد الاعتراض لسه مفتوح: فاضل {days} يوم (آخر يوم {date}).',
       nbDeadlineSoon: 'فاضل {days} يوم بس على آخر ميعاد للاعتراض ({date}).',
       nbDeadlinePassed: 'ميعاد الاعتراض عدّى ({date}).',
-      nbLate: 'الكشف وصل بعد ١٢ شهر من نهاية الفترة، وده معناه إن المالك مش حقّه يطالب بمبلغ إضافي (§ 556 Abs. 3 BGB).',
+      nbLate: 'الكشف وصل بعد 12 شهر من نهاية الفترة، وده معناه إن المالك مش حقّه يطالب بمبلغ إضافي (§ 556 Abs. 3 BGB).',
       nbLetter: 'نموذج الاعتراض بالألماني',
       nbLetterHint: 'نموذج جاهز. املا الأقواس باسمك وعنوانك، وابعته بالبريد المسجل. ده مش استشارة قانونية.',
       nbCopy: 'انسخ النص',
@@ -47,10 +52,10 @@
       nbCredit: 'لصالحك',
       nbDebt: 'عليك',
       nbNotAllowed: '{item}: البند ده مش من مصاريف التشغيل المسموح تحميلها على المستأجر (§ 1 Abs. 2 BetrKV).',
-      nbHeatCut: 'التدفئة مش مقسومة على الاستهلاك. ليك حق تخصم ١٥٪ من نصيبك في التدفئة والمياه الساخنة (§ 12 HeizkostenV).',
-      nbHeatRange: 'نسبة الاستهلاك في التدفئة {share}٪، والقانون بيقول من ٥٠٪ لـ٧٠٪ (§ 7 HeizkostenV).',
+      nbHeatCut: 'التدفئة مش مقسومة على الاستهلاك. ليك حق تخصم 15% من نصيبك في التدفئة والمياه الساخنة (§ 12 HeizkostenV).',
+      nbHeatRange: 'نسبة الاستهلاك في التدفئة {share}%، والقانون بيقول من 50% لـ70% (§ 7 HeizkostenV).',
       nbCo2Missing: 'فيه تكلفة تدفئة من غير ما الكشف يوضح توزيع تكلفة CO₂. اطلب التوزيع (§ 5 CO2KostAufG).',
-      nbCo2Share: 'انبعاثات {kg} كجم/م²/سنة معناها نصيبك {tenant}٪ ونصيب المالك {landlord}٪ من تكلفة CO₂ (ملحق CO2KostAufG).',
+      nbCo2Share: 'انبعاثات {kg} كجم/م²/سنة معناها نصيبك {tenant}% ونصيب المالك {landlord}% من تكلفة CO₂ (ملحق CO2KostAufG).',
       nbRule: 'النص',
       nbVerify: 'الأرقام دي محسوبة من نص القانون، ومش بديل عن مراجعة جمعية المستأجرين.',
       rvPensionNow: 'معاشك المتوقع في الشهر (من ورقة المعاش)',
@@ -65,12 +70,12 @@
       rvBuyCost: 'لو حبيت تشتري السنة دي بمساهمة اختيارية',
       rvBuyCostHint: 'بتتكلف {cost} € مرة واحدة، أو {min}–{max} € في الشهر. مسموح بس لو مش مؤمّن إجباريًا (§ 7 SGB VI).',
       rvEarly: 'الخروج بدري {months} شهر',
-      rvEarlyHint: 'بيقلل المعاش {pct} (٠٫٣٪ لكل شهر، بحد أقصى ١٤٫٤٪).',
+      rvEarlyHint: 'بيقلل المعاش {pct} (0,3% لكل شهر، بحد أقصى 14,4%).',
       rvGapCost: 'السنين الناقصة بتكلفك',
       rvGapCostHint: '{years} سنة × {euro} € = {total} € في الشهر، يعني {year} € في السنة.',
       rvArith: 'الحساب بالتفصيل',
       rvNoInput: 'اكتب معاشك المتوقع الأول.',
-      rvSrc: 'المصادر: aktueller Rentenwert ٤٢٫٥٢ € (من ١.٧.٢٠٢٦)، متوسط الدخل ٢٠٢٦ ٥١٬٩٤٤ €، سعر النقطة ٩٬٦٦١٫٥٨ €، الحد الأدنى والأقصى للمساهمة الاختيارية ١١٢٫١٦ و١٬٥٧١٫٧٠ € في الشهر — كلها من Deutsche Rentenversicherung.',
+      rvSrc: 'المصادر: قيمة المعاش الحالية · aktueller Rentenwert 42,52 € (من 1.7.2026)، متوسط الدخل 2026 51.944 €، سعر النقطة 9.661,58 €، الحد الأدنى والأقصى للمساهمة الاختيارية 112,16 و1.571,70 € في الشهر — كلها من Deutsche Rentenversicherung.',
       disc: 'ده فحص للقواعد مش حكم قانوني، ومش استشارة. القرار النهائي للمحامي أو جمعية المستأجرين.',
       discNb: 'فحص للقواعد، وليس حكمًا قضائيًا. ما يجوز تحميله عليك في حالتك يقرره محامٍ أو جمعية المستأجرين.',
       discTax: 'المنطق التشريعي: هذه البنود قائمة. يمكنك المطالبة إذا تحققت شروطها. ومصلحة الضرائب تفحص كل حالة على حدة.'
@@ -277,12 +282,18 @@
     });
   }
 
-  function today() { var d = new Date(); return d.toISOString().slice(0, 10); }
+  function isoOf(d) {
+    // local date, never the UTC one: east of Greenwich toISOString() moves the day back
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function today() { return isoOf(new Date()); }
 
   function addMonths(iso, months) {
     var p = iso.split('-').map(Number);
-    var d = new Date(p[0], (p[1] || 1) - 1 + months, p[2] || 1);
-    return d.toISOString().slice(0, 10);
+    var y = p[0], m = (p[1] || 1) - 1 + months, day = p[2] || 1;
+    // 31 January + 1 month is 28 February, not 3 March
+    var lastDay = new Date(y, m + 1, 0).getDate();
+    return isoOf(new Date(y, m, Math.min(day, lastDay)));
   }
 
   function daysBetween(a, b) {
@@ -310,7 +321,7 @@
     var out = [];
     var sum = 0;
     NB_ITEMS.forEach(function (item) {
-      var v = Number(st.lines && st.lines[item.id]) || 0;
+      var v = pz(st.lines && st.lines[item.id]);
       sum += v;
       if (item.id === 'verwaltung' && v > 0) {
         out.push({
@@ -322,9 +333,9 @@
       }
     });
 
-    var heating = (Number(st.lines && st.lines.heizung) || 0) + (Number(st.lines && st.lines.warmwasser) || 0);
+    var heating = pz(st.lines && st.lines.heizung) + pz(st.lines && st.lines.warmwasser);
     if (heating > 0) {
-      var share = st.heatShare === '' || st.heatShare === undefined ? null : Number(st.heatShare);
+      var share = has(st.heatShare) ? pn(st.heatShare) : null;
       if (share === null) {
         out.push({
           level: 'bad',
@@ -340,7 +351,7 @@
           url: 'https://www.gesetze-im-internet.de/heizkostenv/__7.html'
         });
       }
-      if (st.co2 === '' || st.co2 === undefined) {
+      if (!has(st.co2)) {
         out.push({
           level: 'warn',
           text: t(lang, 'nbCo2Missing'),
@@ -348,7 +359,7 @@
           url: 'https://www.gesetze-im-internet.de/co2kostaufg/__5.html'
         });
       } else {
-        var s2 = co2Split(Number(st.co2));
+        var s2 = co2Split(pn(st.co2));
         out.push({
           level: 'info',
           text: t(lang, 'nbCo2Share', { kg: nf(lang, st.co2, 0), tenant: s2.tenant, landlord: s2.landlord }),
@@ -358,7 +369,7 @@
       }
     }
 
-    var total = Number(st.total) || 0;
+    var total = pz(st.total);
     if (total > 0 && Math.abs(sum - total) > 1) {
       out.push({
         level: 'warn',
@@ -370,7 +381,7 @@
       });
     }
 
-    var advance = Number(st.advance) || 0;
+    var advance = pz(st.advance);
     if (advance > 0 && total > 0) {
       var bal = advance - total;
       out.push({
@@ -443,7 +454,7 @@
       }).join('') + '</select>';
       return '<div class="nb-row">' +
         '<div class="nb-name">' + esc(item[lang] || item.en) + '</div>' +
-        '<input class="nb-amt" type="number" inputmode="decimal" min="0" step="1" data-nb="' + item.id + '" value="' + val + '" placeholder="0">' +
+        '<input data-num class="nb-amt" type="text" inputmode="decimal" data-nb="' + item.id + '" value="' + val + '" placeholder="0">' +
         keySel +
         '</div>';
     }).join('');
@@ -491,13 +502,13 @@
           '<label class="field"><span class="field-label">' + esc(t2('nbReceived')) + '</span>' +
             '<input id="nbReceived" type="date" value="' + (st.received || '') + '"></label>' +
           '<label class="field"><span class="field-label">' + esc(t2('nbAdvance')) + '</span>' +
-            '<div class="money-input small"><input id="nbAdvance" type="number" inputmode="decimal" min="0" step="10" value="' + (st.advance || '') + '"><span class="suffix">€</span></div></label>' +
+            '<div class="money-input small"><input data-num id="nbAdvance" type="text" inputmode="decimal" value="' + (st.advance || '') + '"><span class="suffix">€</span></div></label>' +
           '<label class="field"><span class="field-label">' + esc(t2('nbTotal')) + '</span>' +
-            '<div class="money-input small"><input id="nbTotal" type="number" inputmode="decimal" min="0" step="10" value="' + (st.total || '') + '"><span class="suffix">€</span></div></label>' +
+            '<div class="money-input small"><input data-num id="nbTotal" type="text" inputmode="decimal" value="' + (st.total || '') + '"><span class="suffix">€</span></div></label>' +
           '<label class="field"><span class="field-label">' + esc(t2('nbArea')) + '</span>' +
-            '<input id="nbArea" type="number" inputmode="decimal" min="0" step="1" value="' + (st.area || '') + '"></label>' +
+            '<input data-num id="nbArea" type="text" inputmode="decimal" value="' + (st.area || '') + '"></label>' +
           '<label class="field"><span class="field-label">' + esc(t2('nbUnits')) + '</span>' +
-            '<input id="nbUnits" type="number" inputmode="numeric" min="1" step="1" value="' + (st.units || '') + '"></label>' +
+            '<input data-num id="nbUnits" type="text" inputmode="numeric" value="' + (st.units || '') + '"></label>' +
         '</div>' +
       '</div>' +
       '<div class="card">' +
@@ -506,10 +517,10 @@
         rows +
         '<div class="grid2" style="margin-top:12px">' +
           '<label class="field"><span class="field-label">' + esc(t2('nbHeatShare')) + '</span>' +
-            '<input id="nbHeatShare" type="number" inputmode="decimal" min="0" max="100" step="1" value="' + (st.heatShare === undefined ? '' : st.heatShare) + '">' +
+            '<input data-num id="nbHeatShare" type="text" inputmode="decimal" value="' + (st.heatShare === undefined ? '' : st.heatShare) + '">' +
             '<p class="hint">' + esc(t2('nbHeatShareHint')) + '</p></label>' +
           '<label class="field"><span class="field-label">' + esc(t2('nbCo2')) + '</span>' +
-            '<input id="nbCo2" type="number" inputmode="decimal" min="0" step="1" value="' + (st.co2 === undefined ? '' : st.co2) + '">' +
+            '<input data-num id="nbCo2" type="text" inputmode="decimal" value="' + (st.co2 === undefined ? '' : st.co2) + '">' +
             '<p class="hint">' + esc(t2('nbCo2Hint')) + '</p></label>' +
         '</div>' +
         '<button class="primary" id="nbCheck" style="margin-bottom:0">' + esc(t2('nbCheck')) + '</button>' +
@@ -523,10 +534,10 @@
 
   function renderPension(ctx) {
     var lang = ctx.lang, st = ctx.state, t2 = function (k, v) { return t(lang, k, v); };
-    var pension = Number(st.pension) || 0;
-    var gross = Number(st.gross) || 0;
-    var gaps = Number(st.gaps) || 0;
-    var early = Number(st.early) || 0;
+    var pension = pz(st.pension);
+    var gross = pz(st.gross);
+    var gaps = pz(st.gaps);
+    var early = pz(st.early);
 
     var points = pension > 0 ? pension / RENTENWERT : 0;
     var yearEP = gross > 0 ? Math.min(gross * 12, BBG_RV) / DURCHSCHNITT : 0;
@@ -561,14 +572,14 @@
       '</div>' +
       '<div class="card">' +
         '<label class="field"><span class="field-label">' + esc(t2('rvPensionNow')) + '</span>' +
-          '<div class="money-input"><input id="rvPension" type="number" inputmode="decimal" min="0" step="10" value="' + (st.pension || '') + '"><span class="suffix">€</span></div></label>' +
+          '<div class="money-input"><input data-num id="rvPension" type="text" inputmode="decimal" value="' + (st.pension || '') + '"><span class="suffix">€</span></div></label>' +
         '<label class="field"><span class="field-label">' + esc(t2('rvGross')) + '</span>' +
-          '<div class="money-input small"><input id="rvGross" type="number" inputmode="decimal" min="0" step="50" value="' + (st.gross || '') + '"><span class="suffix">€</span></div></label>' +
+          '<div class="money-input small"><input data-num id="rvGross" type="text" inputmode="decimal" value="' + (st.gross || '') + '"><span class="suffix">€</span></div></label>' +
         '<div class="grid2">' +
           '<label class="field"><span class="field-label">' + esc(t2('rvGapYears')) + '</span>' +
-            '<input id="rvGaps" type="number" inputmode="numeric" min="0" max="45" step="1" value="' + (st.gaps || 0) + '"></label>' +
+            '<input data-num id="rvGaps" type="text" inputmode="numeric" value="' + (st.gaps || 0) + '"></label>' +
           '<label class="field"><span class="field-label">' + esc(t2('rvEarlyMonths')) + '</span>' +
-            '<input id="rvEarly" type="number" inputmode="numeric" min="0" max="48" step="1" value="' + (st.early || 0) + '"></label>' +
+            '<input data-num id="rvEarly" type="text" inputmode="numeric" value="' + (st.early || 0) + '"></label>' +
         '</div>' +
         '<button class="primary" id="rvCalc" style="margin-bottom:0">' + esc(t2('rvCalc')) + '</button>' +
       '</div>' +
@@ -579,6 +590,12 @@
 
   /* ---------------- tools hub ---------------- */
 
+  // the same drawn icons the menu uses, from the one icon set in tools2.js
+  function hubIcon(name) {
+    var ui = window.AUSKOMMEN_T2UI;
+    return ui && ui.icon ? ui.icon(name) : '';
+  }
+
   function renderTools(ctx) {
     var lang = ctx.lang, t2 = function (k, v) { return t(lang, k, v); };
     return '<section class="screen is-active">' +
@@ -587,19 +604,19 @@
         '<p class="hint" style="margin-top:0">' + esc(t2('toolsSub')) + '</p>' +
       '</div>' +
       '<button class="toolcard" data-go="nebenkosten">' +
-        '<span class="ticon">§</span>' +
+        '<span class="ticon">' + hubIcon('nebenkosten') + '</span>' +
         '<span class="tbody"><span class="tname">' + esc(t2('nbName')) + '</span>' +
         '<span class="ttag">' + esc(t2('nbTag')) + '</span></span>' +
         '<span class="chev">›</span>' +
       '</button>' +
       '<button class="toolcard" data-go="pension">' +
-        '<span class="ticon">€</span>' +
+        '<span class="ticon">' + hubIcon('pension') + '</span>' +
         '<span class="tbody"><span class="tname">' + esc(t2('rvName')) + '</span>' +
         '<span class="ttag">' + esc(t2('rvTag')) + '</span></span>' +
         '<span class="chev">›</span>' +
       '</button>' +
       '<button class="toolcard" data-go="tax">' +
-        '<span class="ticon">\u00a7\u20ac</span>' +
+        '<span class="ticon">' + hubIcon('tax') + '</span>' +
         '<span class="tbody"><span class="tname">' + esc(t2('taxName')) + '</span>' +
         '<span class="ttag">' + esc(t2('taxTag')) + '</span></span>' +
         '<span class="chev">\u203a</span>' +

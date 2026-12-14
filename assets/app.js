@@ -67,7 +67,13 @@
       wn: { target: '' },
       ab: { amount: '', salary: '' },
       mj: { gross: '' },
-      ct: []
+      ct: [],
+      // exactly what the user typed when it could not be read as a number:
+      // kept, shown again with its error, never turned into a different number
+      raw: { gross: '', zusatz: '', ctMonths: '', ctNotice: '' },
+      // the last text typed in a numeric field, so a reload shows it in the
+      // app's number format instead of a bare 1234,5
+      txt: {}
     };
   }
 
@@ -86,7 +92,18 @@
     d.wn = Object.assign(d.wn, o.wn || {});
     d.ab = Object.assign(d.ab, o.ab || {});
     d.mj = Object.assign(d.mj, o.mj || {});
+    d.raw = Object.assign(d.raw, o.raw || {});
+    d.txt = Object.assign(d.txt, o.txt || {});
     d.ct = Array.isArray(o.ct) ? o.ct : [];
+    // older rows could be saved with "-" as the name; give them a real label, drop nothing
+    d.ct.forEach(function (c, i) {
+      if (!c || typeof c !== 'object') return;
+      var n = String(c.name == null ? '' : c.name).trim();
+      if (n === '' || n === '-') {
+        var lbl = (LANG[d.lang] && LANG[d.lang]['ct.defaultName']) || 'Vertrag';
+        c.name = lbl + ' ' + (i + 1);
+      }
+    });
     return d;
   }
 
@@ -139,6 +156,37 @@
     return (Number(v) || 0).toLocaleString(NUM_LOCALE[S.lang], { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
   function pct(v, dec) { return num(v, dec === undefined ? 1 : dec) + '\u00a0%'; }
+  // What an input field shows: no thousands dots while editing, German decimal comma.
+  function ival(v) {
+    if (v === '' || v === null || v === undefined) return '';
+    var n = core.parseNum(v);
+    if (!isFinite(n)) return '';
+    return String(Math.round(n * 10000) / 10000).replace('.', ',');
+  }
+  // A number the way the rest of the app shows it: thousands dots, a comma before
+  // the decimals. The decimals are the ones that were typed, so 3500 reads 3.500
+  // and 1.234,50 keeps its two places.
+  function fmtTyped(text) {
+    var s = String(text == null ? '' : text).trim();
+    if (!s) return '';
+    var n = core.parseNum(s);
+    if (!isFinite(n)) return s;
+    var dec = 0;
+    var m = s.match(/,([0-9]+)$/);
+    if (m) dec = m[1].length;
+    else {
+      m = s.match(/\.([0-9]+)$/);
+      if (m && !/^[0-9]{1,3}\.[0-9]{3}$/.test(s.replace(/[^0-9.]/g, ''))) dec = m[1].length;
+    }
+    if (dec > 4) dec = 4;
+    return n.toLocaleString(NUM_LOCALE[S.lang], { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  // What a numeric field shows when it is not being edited: the unreadable text
+  // exactly as it was typed, otherwise the last typed text in that format.
+  function fval(key, v) {
+    if (S.raw && S.raw[key]) return S.raw[key];
+    return fmtTyped((S.txt && S.txt[key]) || ival(v));
+  }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -291,9 +339,20 @@
   ];
   var T2 = window.AUSKOMMEN_T2UI;
 
+  // The menu is a screen of its own, so it has to give back the one it covered.
+  // The previous screen lives in this closure, never in S, so save() cannot write it.
+  var prevTab = null;
+  function openMenu() {
+    if (S.tab !== 'menu') { prevTab = S.tab; S.tab = 'menu'; }
+  }
+  function closeMenu() {
+    S.tab = (prevTab && prevTab !== 'menu') ? prevTab : 'salary';
+    prevTab = null;
+  }
+
   var menuBtn = document.getElementById('menuBtn');
   if (menuBtn) menuBtn.addEventListener('click', function () {
-    S.tab = (S.tab === 'menu') ? 'salary' : 'menu';
+    if (S.tab === 'menu') closeMenu(); else openMenu();
     render();
   });
 
@@ -302,9 +361,29 @@
     if (!k) return;
     var parts = k.split('.'), obj = S;
     for (var i = 0; i < parts.length - 1; i++) { obj[parts[i]] = obj[parts[i]] || {}; obj = obj[parts[i]]; }
-    obj[parts[parts.length - 1]] = ev.target.type === 'checkbox' ? ev.target.checked : ev.target.value;
+    var numEl = ev.target.dataset && ('num' in ev.target.dataset);
+    obj[parts[parts.length - 1]] = ev.target.type === 'checkbox' ? ev.target.checked
+      : (numEl ? fmtTyped(ev.target.value) : ev.target.value);
     save(); render();
   });
+
+  // Numeric fields: what is typed stays exactly as typed while the field has
+  // focus, and shows the app's number format once it is left. Text that cannot
+  // be read as a number is never touched here; it stays as typed with its error.
+  document.addEventListener('input', function (ev) {
+    var el = ev.target;
+    if (!el || !el.dataset || !('num' in el.dataset) || !el.id) return;
+    S.txt[el.id] = el.value;
+  }, true);
+  document.addEventListener('blur', function (ev) {
+    var el = ev.target;
+    if (!el || !el.dataset || !('num' in el.dataset) || !el.id) return;
+    if (S.raw && S.raw[el.id]) return;
+    var f = fmtTyped(el.value);
+    if (f !== el.value) el.value = f;
+    if (f) S.txt[el.id] = f;
+    save();
+  }, true);
 
   document.addEventListener('click', function (ev) {
     var del = ev.target.closest && ev.target.closest('[data-ctdel]');
@@ -388,7 +467,8 @@
 
         '<div class="card">' +
           '<label class="field"><span class="field-label">' + esc(t('salary.gross')) + '</span>' +
-            '<div class="money-input"><input id="gross" type="number" inputmode="decimal" min="0" step="50" value="' + (Number(S.salary.gross) || 0) + '"><span class="suffix">€</span></div>' +
+            '<div class="money-input"><input data-num id="gross" type="text" inputmode="decimal" value="' + esc(fval('gross', S.salary.gross)) + '"><span class="suffix">€</span></div>' +
+            '<p class="hint fielderr" id="grossErr"' + (S.raw.gross ? '' : ' hidden') + '>' + (S.raw.gross ? esc(t('err.number')) : '') + '</p>' +
           '</label>' +
           '<div class="field"><span class="field-label">' + esc(t('salary.taxclass')) + '</span>' +
             '<div class="segmented" id="stklGroup">' + stklButtons + '</div>' +
@@ -400,7 +480,8 @@
           '<div class="field row"><div><span class="field-label">' + esc(t('salary.kids')) + '</span><p class="hint">' + esc(t('salary.kidsHint')) + '</p></div>' +
             '<div class="stepper"><button type="button" id="kidsMinus" aria-label="−">−</button><span id="kidsValue">' + (Number(S.salary.kids) || 0) + '</span><button type="button" id="kidsPlus" aria-label="+">+</button></div></div>' +
           '<label class="field"><span class="field-label">' + esc(t('salary.zusatz')) + '</span>' +
-            '<div class="money-input small"><input id="zusatz" type="number" inputmode="decimal" min="0" max="10" step="0.1" value="' + (Number(S.salary.zusatz) || 0) + '"><span class="suffix">%</span></div>' +
+            '<div class="money-input small"><input data-num id="zusatz" type="text" inputmode="decimal" value="' + esc(fval('zusatz', S.salary.zusatz)) + '"><span class="suffix">%</span></div>' +
+            '<p class="hint fielderr" id="zusatzErr"' + (S.raw.zusatz ? '' : ' hidden') + '>' + (S.raw.zusatz ? esc(t('err.number')) : '') + '</p>' +
             '<p class="hint">' + esc(t('salary.zusatzHint')) + '</p></label>' +
         '</div>' +
 
@@ -425,6 +506,7 @@
 
     paintSalary();
     bindSalary();
+    if (badInput()) blankSalary();
   }
 
   function breakdownRows() {
@@ -497,7 +579,7 @@
     var warnText = document.getElementById('warnText');
     if (warnCard && warnText) {
       var msgs = [];
-      if (r.flags.minijob) msgs.push(t('warn.minijob'));
+      if (r.flags.minijob && r.monthly.gross > 0) msgs.push(t('warn.minijob'));
       if (r.flags.uebergangsbereich) msgs.push(t('warn.uebergang'));
       if (r.flags.bbgKvReached || r.flags.bbgRvReached) msgs.push(t('warn.bbg'));
       warnCard.hidden = msgs.length === 0;
@@ -505,7 +587,29 @@
     }
   }
 
+  // While a field holds text that cannot be read, nothing on this screen may
+  // show a figure derived from it. The field keeps what was typed.
+  function badInput() { return !!(S.raw && (S.raw.gross || S.raw.zusatz)); }
+
+  function blankSalary() {
+    var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    set('netHero', '\u2014');
+    set('netSub', '');
+    set('dedHero', '\u2014');
+    set('pctHero', '\u2014');
+    set('netTotal', '\u2014');
+    var ul = document.getElementById('breakdown');
+    if (ul) Array.prototype.forEach.call(ul.querySelectorAll('.amt'), function (a) { a.textContent = '\u2014'; });
+    var trail = document.getElementById('trail');
+    if (trail) Array.prototype.forEach.call(trail.querySelectorAll('li > span:last-child'), function (x) { x.textContent = '\u2014'; });
+    var note = document.getElementById('stripNote');
+    if (note) note.textContent = '';
+    var warnCard = document.getElementById('warnCard');
+    if (warnCard) warnCard.hidden = true;
+  }
+
   function updateNumbers() {
+    if (badInput()) { blankSalary(); return; }
     var r = result();
     var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
     set('netHero', num(r.monthly.net));
@@ -516,15 +620,31 @@
     paintSalary();
   }
 
+  function fieldErr(id, msg) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
   function bindSalary() {
     var gross = document.getElementById('gross');
     if (gross) gross.addEventListener('input', function () {
-      S.salary.gross = Math.max(0, Number(gross.value) || 0);
+      var raw = String(gross.value || '').trim();
+      var v = core.parseNum(raw);
+      if (raw === '') { S.salary.gross = 0; S.raw.gross = ''; fieldErr('grossErr', ''); }
+      else if (!isFinite(v)) { S.raw.gross = raw; fieldErr('grossErr', t('err.number')); }
+      else { S.salary.gross = Math.max(0, v); S.raw.gross = ''; fieldErr('grossErr', ''); }
       updateNumbers(); save();
     });
     var zusatz = document.getElementById('zusatz');
     if (zusatz) zusatz.addEventListener('input', function () {
-      S.salary.zusatz = Math.max(0, Math.min(10, Number(zusatz.value) || 0));
+      var raw = String(zusatz.value || '').trim();
+      var v = core.parseNum(raw);
+      if (raw === '') { S.salary.zusatz = 0; S.raw.zusatz = ''; fieldErr('zusatzErr', ''); }
+      else if (!isFinite(v)) { S.raw.zusatz = raw; fieldErr('zusatzErr', t('err.number')); }
+      else if (v < 0 || v > 10) { S.raw.zusatz = raw; fieldErr('zusatzErr', t('err.percent')); }
+      else { S.salary.zusatz = v; S.raw.zusatz = ''; fieldErr('zusatzErr', ''); }
       updateNumbers(); save();
     });
     var group = document.getElementById('stklGroup');
@@ -570,7 +690,7 @@
           '<h2>' + esc(t('spend.add')) + '</h2>' +
           '<div class="chips" id="catChips">' + chips + '</div>' +
           '<label class="field"><span class="field-label">' + esc(t('spend.amount')) + '</span>' +
-            '<div class="money-input"><input id="amount" type="number" inputmode="decimal" min="0" step="1" placeholder="0"><span class="suffix">€</span></div></label>' +
+            '<div class="money-input"><input data-num id="amount" type="text" inputmode="decimal" placeholder="0"><span class="suffix">€</span></div></label>' +
           '<label class="field"><span class="field-label">' + esc(t('spend.what')) + '</span>' +
             '<input id="note" type="text" maxlength="60" placeholder="' + esc(t('spend.placeholder')) + '"></label>' +
           '<button class="primary" id="addEntry" style="margin-bottom:0">' + esc(t('spend.button')) + '</button>' +
@@ -625,9 +745,9 @@
       '<label class="field"><span class="field-label">' + esc(t('spend.billName')) + '</span>' +
         '<input id="billName" type="text" maxlength="40" placeholder="' + esc(t('spend.billNamePh')) + '"></label>' +
       '<label class="field"><span class="field-label">' + esc(t('spend.billAmount')) + '</span>' +
-        '<div class="money-input small"><input id="billAmount" type="number" inputmode="decimal" min="0" step="10" placeholder="0"><span class="suffix">€</span></div></label>' +
+        '<div class="money-input small"><input data-num id="billAmount" type="text" inputmode="decimal" placeholder="0"><span class="suffix">€</span></div></label>' +
       '<label class="field"><span class="field-label">' + esc(t('spend.billDay')) + '</span>' +
-        '<input id="billDay" type="number" inputmode="numeric" min="1" max="31" step="1" value="1"></label>' +
+        '<input data-num id="billDay" type="text" inputmode="numeric" value="1"></label>' +
       '<label class="field"><span class="field-label">' + esc(t('cat.other')) + '</span><select id="billCat">' + catOptions + '</select></label>' +
       '<button class="primary" id="saveBill" style="margin-bottom:6px">' + esc(t('spend.billSave')) + '</button>' +
       '<button class="link-row" id="cancelBill">×</button>' +
@@ -665,9 +785,9 @@
     if (add) add.addEventListener('click', function () {
       var amountEl = document.getElementById('amount');
       var noteEl = document.getElementById('note');
-      var amount = Number(amountEl.value);
+      var amount = core.parseNum(amountEl.value);
       var fb = document.getElementById('feedback');
-      if (!amount || amount <= 0) { fb.textContent = t('spend.needAmount'); return; }
+      if (!isFinite(amount) || amount <= 0) { fb.textContent = t('spend.needAmount'); return; }
       S.entries.push({
         id: 'e' + Date.now() + Math.random().toString(16).slice(2, 6),
         date: todayKey(), amount: Math.round(amount * 100) / 100,
@@ -685,10 +805,10 @@
     var saveBill = document.getElementById('saveBill');
     if (saveBill) saveBill.addEventListener('click', function () {
       var name = (document.getElementById('billName').value || '').trim().slice(0, 40);
-      var amount = Number(document.getElementById('billAmount').value);
-      var day = Math.min(31, Math.max(1, Number(document.getElementById('billDay').value) || 1));
+      var amount = core.parseNum(document.getElementById('billAmount').value);
+      var day = Math.min(31, Math.max(1, Math.round(core.num0(document.getElementById('billDay').value)) || 1));
       var cat = document.getElementById('billCat').value;
-      if (!amount || amount <= 0) return;
+      if (!isFinite(amount) || amount <= 0) return;
       S.bills.push({ id: 'b' + Date.now() + Math.random().toString(16).slice(2, 6), name: name, amount: Math.round(amount * 100) / 100, day: day, cat: cat, paid: {} });
       draft.billOpen = false; save(); render();
     });
@@ -719,6 +839,17 @@
   var BENCH = { food: 436, transport: 361, housing: 1137, rest: 1098, total: 3032 };
 
   function renderMonth(prefix) {
+    if (!S.entries.length && !S.bills.length) {
+      app.innerHTML = '<section class="screen is-active">' + (prefix || '') +
+        '<div class="card" style="margin-top:6px">' +
+          '<h2>' + esc(t('month.emptyTitle')) + '</h2>' +
+          '<p class="hint" style="margin-top:0">' + esc(t('month.emptyBody')) + '</p>' +
+          '<button class="btn" data-go="spend">' + esc(t('month.goSpend')) + '</button>' +
+        '</div>' +
+        '<p class="disclaimer">' + esc(t('month.disclaimer')) + '</p>' +
+        '</section>';
+      return;
+    }
     var m = money();
     var pctSaved = m.income > 0 ? (m.saved / m.income) * 100 : 0;
     var cats = byCat(entriesOfMonth(monthKey()));
@@ -762,7 +893,9 @@
         '<div class="hero">' +
           '<p class="hero-label">' + esc(t('month.saved')) + '</p>' +
           '<p class="hero-value">' + num(m.saved) + ' <span class="cur">€</span></p>' +
-          '<p class="hero-sub">' + esc(t('month.savedSub', { earned: num(m.income), pct: pct(pctSaved) })) + '</p>' +
+          '<p class="hero-sub">' + esc(m.income > 0
+            ? t('month.savedSub', { earned: num(m.income), pct: pct(pctSaved) })
+            : t('month.savedSubNoRate', { earned: num(m.income) })) + '</p>' +
         '</div>' +
         '<div class="card">' +
           '<div class="stat-row">' +
@@ -783,7 +916,7 @@
         '</div>' +
         '<div class="card">' +
           '<label class="field"><span class="field-label">' + esc(t('month.extra')) + '</span>' +
-            '<div class="money-input small"><input id="extra" type="number" inputmode="decimal" min="0" step="10" value="' + (Number(S.extra) || 0) + '"><span class="suffix">€</span></div>' +
+            '<div class="money-input small"><input data-num id="extra" type="text" inputmode="decimal" value="' + esc(fval('extra', S.extra)) + '"><span class="suffix">€</span></div>' +
             '<p class="hint">' + esc(t('month.extraHint')) + '</p></label>' +
           '<p class="hint" style="margin-top:0">' + esc(t('month.incomeLine', { salary: num(m.salaryNet), extra: num(m.extra) })) + '</p>' +
         '</div>' +
@@ -792,7 +925,7 @@
 
     var extra = document.getElementById('extra');
     if (extra) {
-      extra.addEventListener('input', function () { S.extra = Math.max(0, Number(extra.value) || 0); save(); });
+      extra.addEventListener('input', function () { S.extra = Math.max(0, core.num0(extra.value)); save(); });
       extra.addEventListener('change', function () { render(); });
     }
   }
@@ -800,6 +933,17 @@
   /* ---------------- 4. year ---------------- */
 
   function renderYear(prefix) {
+    if (!S.entries.length && !S.bills.length) {
+      app.innerHTML = '<section class="screen is-active">' + (prefix || '') +
+        '<div class="card" style="margin-top:6px">' +
+          '<h2>' + esc(t('year.emptyTitle')) + '</h2>' +
+          '<p class="hint" style="margin-top:0">' + esc(t('year.emptyBody')) + '</p>' +
+          '<button class="btn" data-go="spend">' + esc(t('month.goSpend')) + '</button>' +
+        '</div>' +
+        '<p class="disclaimer">' + esc(t('law.disc')) + '</p>' +
+        '</section>';
+      return;
+    }
     var y = yearData();
     var maxSpent = Math.max.apply(null, y.months.map(function (m) { return m.spent; }).concat([1]));
 
@@ -821,7 +965,8 @@
         '<div class="hero">' +
           '<p class="hero-label">' + esc(t('year.saved', { year: y.year })) + '</p>' +
           '<p class="hero-value">' + num(y.saved) + ' <span class="cur">€</span></p>' +
-          '<p class="hero-sub">' + esc(t('year.months') + ': ' + y.live.length + ' · ' + t('year.rate') + ' ' + pct(y.rate)) + '</p>' +
+          '<p class="hero-sub">' + esc(t('year.months') + ': ' + y.live.length +
+            (y.income > 0 ? ' · ' + t('year.rate') + ' ' + pct(y.rate) : '')) + '</p>' +
         '</div>' +
         '<div class="card">' +
           '<div class="stat-row">' +
@@ -833,7 +978,7 @@
           '<div class="yearlabels">' + labels + '</div>' +
           '<p class="hint" style="margin-top:10px">' + esc(t('year.note')) + '</p>' +
         '</div>' +
-        (y.best ? '<div class="card"><div class="stat-row">' +
+        (y.best && y.worst && y.best.key !== y.worst.key ? '<div class="card"><div class="stat-row">' +
           '<div class="stat"><small>' + esc(t('year.best')) + '</small><strong>' + esc(monthLabel(y.best.key)) + '</strong></div>' +
           '<div class="stat"><small>' + esc(t('year.worst')) + '</small><strong>' + esc(monthLabel(y.worst.key)) + '</strong></div>' +
           '<div class="stat"><small>' + esc(t('year.tableSaved')) + '</small><strong>' + num(y.saved, 0) + ' €</strong></div>' +
@@ -875,10 +1020,10 @@
     }).join('');
 
     var sv = [
-      ['Krankenversicherung', '14,6 % + 2,9 %', '7,3 % + 1,45 %', '69.750 €'],
-      ['Pflegeversicherung', '3,6 % (+0,6 %)', '1,8 % (+0,6 %)', '69.750 €'],
-      ['Rentenversicherung', '18,6 %', '9,3 %', '101.400 €'],
-      ['Arbeitslosenversicherung', '2,6 %', '1,3 %', '101.400 €']
+      [t('tax.kv'), '14,6 % + 2,9 %', '7,3 % + 1,45 %', '69.750 €'],
+      [t('tax.pv'), '3,6 % (+0,6 %)', '1,8 % (+0,6 %)', '69.750 €'],
+      [t('tax.rv'), '18,6 %', '9,3 %', '101.400 €'],
+      [t('tax.av'), '2,6 %', '1,3 %', '101.400 €']
     ].map(function (row) {
       return '<tr><td>' + row[0] + '</td><td class="num">' + row[1] + '</td><td class="num">' + row[2] + '</td><td class="num">' + row[3] + '</td></tr>';
     }).join('');
@@ -902,7 +1047,7 @@
           '</div></details>' +
 
           '<details class="acc"><summary>' + esc(t('law.sv')) + '</summary><div class="body">' +
-            '<table class="table"><thead><tr><th></th><th class="num">Total</th><th class="num">Employee</th><th class="num">Ceiling</th></tr></thead><tbody>' + sv + '</tbody></table>' +
+            '<table class="table"><thead><tr><th></th><th class="num">' + esc(t('law.colTotal')) + '</th><th class="num">' + esc(t('law.colEmployee')) + '</th><th class="num">' + esc(t('law.colCeiling')) + '</th></tr></thead><tbody>' + sv + '</tbody></table>' +
           '</div></details>' +
 
           '<details class="acc"><summary>' + esc(t('law.children')) + '</summary><div class="body">' +
@@ -943,14 +1088,32 @@
     if (startEl && hint) startEl.addEventListener('change', function () {
       hint.textContent = T2.dateLabel(S.lang, startEl.value || todayKey());
     });
+    var monthsEl = document.getElementById('ctMonths');
+    var noticeEl = document.getElementById('ctNotice');
+    function checkTerm(el, errId, key) {
+      if (!el) return true;
+      var raw = String(el.value || '').trim();
+      var ok = raw === '' || isFinite(core.parseNum(raw));
+      S.raw[key] = ok ? '' : raw;
+      fieldErr(errId, ok ? '' : t('err.number'));
+      return ok;
+    }
+    if (monthsEl) monthsEl.addEventListener('input', function () { checkTerm(monthsEl, 'ctMonthsErr', 'ctMonths'); save(); });
+    if (noticeEl) noticeEl.addEventListener('input', function () { checkTerm(noticeEl, 'ctNoticeErr', 'ctNotice'); save(); });
+
     add.addEventListener('click', function () {
+      if (!checkTerm(monthsEl, 'ctMonthsErr', 'ctMonths') || !checkTerm(noticeEl, 'ctNoticeErr', 'ctNotice')) { save(); return; }
       var name = (document.getElementById('ctName').value || '').trim().slice(0, 40);
       var start = document.getElementById('ctStart').value || todayKey();
-      var months = Number(document.getElementById('ctMonths').value) || 12;
-      var notice = Number(document.getElementById('ctNotice').value) || 4;
+      var mRaw = String((monthsEl && monthsEl.value) || '').trim();
+      var nRaw = String((noticeEl && noticeEl.value) || '').trim();
+      var months = mRaw === '' ? 0 : Math.max(0, Math.round(core.parseNum(mRaw)));
+      var notice = nRaw === '' ? 0 : Math.max(0, Math.round(core.parseNum(nRaw)));
       var auto = document.getElementById('ctAuto').checked;
       S.ct = S.ct || [];
-      S.ct.push({ id: 'c' + Date.now(), name: name || '-', start: start, months: months, notice: notice, auto: auto });
+      if (!name) name = t('ct.defaultName') + ' ' + (S.ct.length + 1);
+      S.ct.push({ id: 'c' + Date.now(), name: name, start: start, months: months, notice: notice, auto: auto });
+      S.raw.ctMonths = ''; S.raw.ctNotice = '';
       save(); render();
     });
   }
@@ -1025,7 +1188,11 @@
     var ov = ev.target.closest('[data-ov]');
     if (ov) { S.overview = ov.dataset.ov; render(); return; }
     var go = ev.target.closest('[data-go]');
-    if (go) { S.tab = go.dataset.go; render(); return; }
+    if (go) {
+      if (go.dataset.go === '__close') closeMenu();
+      else { S.tab = go.dataset.go; prevTab = null; }
+      render(); return;
+    }
     var del = ev.target.closest('[data-del]');
     if (del) {
       S.entries = S.entries.filter(function (e) { return e.id !== del.dataset.del; });
@@ -1036,6 +1203,25 @@
   render();
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    // When a new version takes over, load the page once more so the new code
+    // runs now instead of on the next visit. Never on a first visit (no worker
+    // was in charge yet), never twice, and not while a field has the caret.
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloading = false;
+    function reloadOnce() {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || reloading) return;
+      var el = document.activeElement;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) {
+        el.addEventListener('blur', reloadOnce, { once: true });
+        return;
+      }
+      reloadOnce();
+    });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function () {});
     });

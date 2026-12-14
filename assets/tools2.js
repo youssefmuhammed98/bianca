@@ -6,10 +6,20 @@
   var G = window.GeldCore;
   var I = window.AUSKOMMEN_T2 || {};
 
+  var pn = function (v) { return G ? G.parseNum(v) : Number(v); };
+  var pz = function (v) { return G ? G.num0(v) : (Number(v) || 0); };
+  var has = function (v) { return G ? G.isNum(v) : (v !== '' && v != null && isFinite(Number(v))); };
+
   function t(lang, k) {
     var p = I[lang] || I.en;
     if (p && p[k] !== undefined) return p[k];
     return (I.en && I.en[k]) || k;
+  }
+  function fill(s, v) { return String(s).split('{amount}').join(v); }
+  // a field with text that cannot be read gets a message, and no figure is shown
+  function fieldNote(lang, raw) {
+    var bad = String(raw == null ? '' : raw).trim() !== '' && !has(raw);
+    return bad ? '<p class="hint fielderr">' + esc(t(lang, 'errNumber')) + '</p>' : '';
   }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -37,7 +47,10 @@
   }
   function addMonthsISO(iso, months) {
     var p = iso.split('-').map(Number);
-    var d = new Date(p[0], p[1] - 1 + months, p[2]);
+    var y = p[0], m = p[1] - 1 + months, day = p[2];
+    // 31 January + 1 month is 28 February, not 3 March: clamp to the month's last day
+    var lastDay = new Date(y, m + 1, 0).getDate();
+    var d = new Date(y, m, Math.min(day, lastDay));
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
   function daysBetween(a, b) {
@@ -53,12 +66,12 @@
   function salaryOpts(state) {
     var s = state.salary || {};
     return {
-      steuerklasse: Number(s.stkl) || 1,
+      steuerklasse: pz(s.stkl) || 1,
       bundesland: s.land || 'NW',
       kirche: !!s.kirche,
-      children: Number(s.kids) || 0,
-      childrenUnder25: Number(s.kids) || 0,
-      zusatzbeitrag: (Number(s.zusatz) || 0) / 100
+      children: pz(s.kids),
+      childrenUnder25: pz(s.kids),
+      zusatzbeitrag: pz(s.zusatz) / 100
     };
   }
 
@@ -130,7 +143,7 @@
       '<h4 class="txgroup">' + esc(t(lang, 'groupNav')) + '</h4>' + core +
       '<h4 class="txgroup">' + esc(t(lang, 'groupTools')) + '</h4>' + tools +
       '<h4 class="txgroup">' + esc(t(lang, 'groupLaw')) + '</h4>' + law +
-      '<button class="btn ghost" data-go="' + (ctx.state.tab || 'salary') + '" style="margin:14px 0 24px">' +
+      '<button class="btn ghost" data-go="__close" style="margin:14px 0 24px">' +
         esc(t(lang, 'close')) + '</button>' +
       '</section>';
   }
@@ -138,7 +151,8 @@
   /* ---------------- Elterngeld ---------------- */
 
   function elterngeld(lang, st) {
-    var net = Number(st.net) || 0;
+    var net = pn(st.net);
+    if (!isFinite(net) || net <= 0) return null;
     var rate;
     if (net <= 0) rate = 0;
     else if (net < 1000) rate = Math.min(100, 67 + (1000 - net) / 20);
@@ -156,6 +170,23 @@
   function renderElterngeld(ctx) {
     var lang = ctx.lang, st = (ctx.state && ctx.state.el) || {};
     var r = elterngeld(lang, st);
+    if (!r) {
+      // no income entered: no rate, no amount, no formula
+      return '<section class="screen is-active">' +
+        '<div class="card" style="margin-top:6px">' +
+          '<h2 style="margin-bottom:4px">' + esc(t(lang, 'elName')) + '</h2>' +
+          '<p class="hint" style="margin-top:0">' + esc(t(lang, 'elSub')) + '</p>' +
+          '<label class="field"><span>' + esc(t(lang, 'elNet')) + '</span>' +
+            '<input data-num id="elNet" data-t2="el.net" type="text" inputmode="decimal" value="' + esc(st.net || '') + '"></label>' +
+          fieldNote(lang, st.net) +
+          '<p class="hint">' + esc(t(lang, 'elNeed')) + '</p>' +
+        '</div>' +
+        '<div class="card"><h3>' + esc(t(lang, 'elLimit')) + '</h3>' +
+          '<p class="hint" style="margin-top:0">' + esc(t(lang, 'elLimitTxt')) + '</p>' +
+          '<p class="txlegal">' + esc(t(lang, 'elNote')) + '</p>' +
+          '<a class="txsrc" href="https://www.gesetze-im-internet.de/beeg/__2.html" target="_blank" rel="noopener">' + esc(t(lang, 'srcBEEG2')) + '</a></div>' +
+        '</section>';
+    }
     var plus = !!st.plus;
     var shown = plus ? r.plus : r.amount;
     var shownBonus = plus ? r.plusBonus : r.bonus;
@@ -164,7 +195,7 @@
         '<h2 style="margin-bottom:4px">' + esc(t(lang, 'elName')) + '</h2>' +
         '<p class="hint" style="margin-top:0">' + esc(t(lang, 'elSub')) + '</p>' +
         '<label class="field"><span>' + esc(t(lang, 'elNet')) + '</span>' +
-          '<input id="elNet" data-t2="el.net" type="number" inputmode="decimal" step="10" min="0" value="' + esc(st.net || '') + '"></label>' +
+          '<input data-num id="elNet" data-t2="el.net" type="text" inputmode="decimal" value="' + esc(st.net || '') + '"></label>' +
         '<label class="chk"><input type="checkbox" data-t2="el.sib"' + (st.sib ? ' checked' : '') + '> ' + esc(t(lang, 'elSib')) + '</label>' +
         '<label class="chk"><input type="checkbox" data-t2="el.plus"' + (plus ? ' checked' : '') + '> ' + esc(t(lang, 'elPlus')) + '</label>' +
       '</div>' +
@@ -179,11 +210,13 @@
       '</div>' +
       '<div class="card">' +
         '<h3>' + esc(t(lang, 'elCalc')) + '</h3>' +
-        '<div class="formula">' + esc(eur(lang, Number(st.net) || 0)) + ' \u00d7 ' + esc(pct(lang, r.rate)) +
-          ' = ' + esc(eur(lang, r.raw)) + '</div>' +
+        '<div class="formula">' + esc(eur(lang, pz(st.net))) + ' \u00d7 ' + esc(pct(lang, r.rate)) +
+          ' = ' + esc(eur(lang, r.raw)) +
+          (r.raw > 1800 ? ', ' + esc(fill(t(lang, 'elCap'), eur(lang, 1800))) : '') +
+          (r.raw < 300 ? ', ' + esc(fill(t(lang, 'elFloor'), eur(lang, 300))) : '') + '</div>' +
         '<p class="hint">' + esc(t(lang, plus ? 'elMinPlus' : 'elMinBase')) + '</p>' +
-        '<a class="txsrc" href="https://www.gesetze-im-internet.de/beeg/__2.html" target="_blank" rel="noopener">\u00a7 2 BEEG \u2197</a> ' +
-        '<a class="txsrc" href="https://www.gesetze-im-internet.de/beeg/__4a.html" target="_blank" rel="noopener">\u00a7 4a BEEG \u2197</a>' +
+        '<a class="txsrc" href="https://www.gesetze-im-internet.de/beeg/__2.html" target="_blank" rel="noopener">' + esc(t(lang, 'srcBEEG2')) + '</a> ' +
+        '<a class="txsrc" href="https://www.gesetze-im-internet.de/beeg/__4a.html" target="_blank" rel="noopener">' + esc(t(lang, 'srcBEEG4a')) + '</a>' +
       '</div>' +
       '<div class="card">' +
         '<h3>' + esc(t(lang, 'elLimit')) + '</h3>' +
@@ -210,15 +243,29 @@
   function renderWunsch(ctx) {
     var lang = ctx.lang, state = ctx.state || {};
     var st = state.wn || {};
-    var target = Number(st.target) || 0;
-    var gross = target > 0 ? wunschNetto(state, target) : 0;
+    var target = pz(st.target);
+    if (!(target > 0)) {
+      return '<section class="screen is-active">' +
+        '<div class="card" style="margin-top:6px">' +
+          '<h2 style="margin-bottom:4px">' + esc(t(lang, 'wnName')) + '</h2>' +
+          '<p class="hint" style="margin-top:0">' + esc(t(lang, 'wnSub')) + '</p>' +
+          '<label class="field"><span>' + esc(t(lang, 'wnTarget')) + '</span>' +
+            '<input data-num data-t2="wn.target" type="text" inputmode="decimal" value="' + esc(st.target || '') + '"></label>' +
+          fieldNote(lang, st.target) +
+          '<p class="hint">' + esc(t(lang, 'wnNeed')) + '</p>' +
+        '</div>' +
+        '<div class="card"><p class="txlegal">' + esc(t(lang, 'wnNote')) + '</p>' +
+          '<a class="txsrc" href="https://www.gesetze-im-internet.de/estg/__32a.html" target="_blank" rel="noopener">\u00a7 32a EStG \u2197</a></div>' +
+        '</section>';
+    }
+    var gross = wunschNetto(state, target);
     var check = gross > 0 ? G.computeSalary(Object.assign({ grossMonthly: gross }, salaryOpts(state))) : null;
     return '<section class="screen is-active">' +
       '<div class="card" style="margin-top:6px">' +
         '<h2 style="margin-bottom:4px">' + esc(t(lang, 'wnName')) + '</h2>' +
         '<p class="hint" style="margin-top:0">' + esc(t(lang, 'wnSub')) + '</p>' +
         '<label class="field"><span>' + esc(t(lang, 'wnTarget')) + '</span>' +
-          '<input data-t2="wn.target" type="number" inputmode="decimal" step="50" min="0" value="' + esc(st.target || '') + '"></label>' +
+          '<input data-num data-t2="wn.target" type="text" inputmode="decimal" value="' + esc(st.target || '') + '"></label>' +
       '</div>' +
       '<div class="card">' +
         '<div class="bigamt"><span class="lbl">' + esc(t(lang, 'wnGross')) + '</span>' +
@@ -254,17 +301,17 @@
   function renderAbfindung(ctx) {
     var lang = ctx.lang, state = ctx.state || {};
     var st = state.ab || {};
-    var amount = Number(st.amount) || 0;
-    var annual = Number(st.salary) || (Number((state.salary || {}).gross) || 0) * 12;
+    var amount = pz(st.amount);
+    var annual = pz(st.salary) || pz((state.salary || {}).gross) * 12;
     var r = amount > 0 && annual > 0 ? abfindung(state, amount, annual) : null;
     return '<section class="screen is-active">' +
       '<div class="card" style="margin-top:6px">' +
         '<h2 style="margin-bottom:4px">' + esc(t(lang, 'abName')) + '</h2>' +
         '<p class="hint" style="margin-top:0">' + esc(t(lang, 'abSub')) + '</p>' +
         '<label class="field"><span>' + esc(t(lang, 'abAmount')) + '</span>' +
-          '<input data-t2="ab.amount" type="number" inputmode="decimal" step="500" min="0" value="' + esc(st.amount || '') + '"></label>' +
+          '<input data-num data-t2="ab.amount" type="text" inputmode="decimal" value="' + esc(st.amount || '') + '"></label>' +
         '<label class="field"><span>' + esc(t(lang, 'abSalary')) + '</span>' +
-          '<input data-t2="ab.salary" type="number" inputmode="decimal" step="1000" min="0" value="' + esc(st.salary || '') + '"></label>' +
+          '<input data-num data-t2="ab.salary" type="text" inputmode="decimal" value="' + esc(st.salary || '') + '"></label>' +
       '</div>' +
       (r ? '<div class="card">' +
         '<div class="txkv"><span>' + esc(t(lang, 'abWithout')) + '</span><b>' + esc(eur(lang, r.taxNo)) + '</b></div>' +
@@ -299,7 +346,7 @@
   function renderMinijob(ctx) {
     var lang = ctx.lang, state = ctx.state || {};
     var st = state.mj || {};
-    var gross = Number(st.gross) || 0;
+    var gross = pz(st.gross);
     var zone, body;
     if (gross <= 0) { zone = ''; body = ''; }
     else if (gross <= MINI) {
@@ -326,7 +373,7 @@
         '<h2 style="margin-bottom:4px">' + esc(t(lang, 'mjName')) + '</h2>' +
         '<p class="hint" style="margin-top:0">' + esc(t(lang, 'mjSub')) + '</p>' +
         '<label class="field"><span>' + esc(t(lang, 'mjGross')) + '</span>' +
-          '<input data-t2="mj.gross" type="number" inputmode="decimal" step="50" min="0" value="' + esc(st.gross || '') + '"></label>' +
+          '<input data-num data-t2="mj.gross" type="text" inputmode="decimal" value="' + esc(st.gross || '') + '"></label>' +
       '</div>' +
       (zone ? '<div class="card"><div class="bigamt"><span class="lbl">' + esc(zone) + '</span>' +
         '<span class="sub" dir="ltr">603 \u20ac \u00b7 603,01\u20132.000 \u20ac \u00b7 2.000+ \u20ac</span></div>' + body + '</div>' : '') +
@@ -337,32 +384,41 @@
 
   /* ---------------- Vertragsfristen ---------------- */
 
+  // Zero means zero: no minimum term is an open-ended contract, no notice period
+  // means the term end itself. Nothing is filled in for the user.
   function nextDeadline(c) {
-    var start = c.start, months = Number(c.months) || 12, noticeDays = Math.round((Number(c.notice) || 4) * 7);
+    var months = pz(c.months);
+    var noticeDays = Math.round(pz(c.notice) * 7);
     var today = todayISO();
+    if (!(months > 0)) return { dl: '', left: null, open: true, expired: false };
     if (!c.auto) {
-      var end = addMonthsISO(start, months);
-      return addDaysISO(end, -noticeDays);
+      var dl0 = addDaysISO(addMonthsISO(c.start, months), -noticeDays);
+      var left0 = daysBetween(today, dl0);
+      return { dl: dl0, left: left0, open: false, expired: left0 < 0 };
     }
     for (var k = 1; k <= 40; k++) {
-      var end2 = addMonthsISO(start, months * k);
-      var dl = addDaysISO(end2, -noticeDays);
-      if (daysBetween(today, dl) >= 0) return dl;
+      var dl = addDaysISO(addMonthsISO(c.start, months * k), -noticeDays);
+      var left = daysBetween(today, dl);
+      if (left >= 0) return { dl: dl, left: left, open: false, expired: false };
     }
-    return '';
+    return { dl: '', left: null, open: false, expired: true };
   }
 
   function renderVertraege(ctx) {
     var lang = ctx.lang, state = ctx.state || {};
+    var raw = (state && state.raw) || {};
     var list = state.ct || [];
     var today = todayISO();
     var rows = list.map(function (c) {
-      var dl = nextDeadline(c);
-      var left = dl ? daysBetween(today, dl) : null;
-      return '<div class="ctrow">' +
+      var n = nextDeadline(c);
+      var line, badge;
+      if (n.open) { line = t(lang, 'ctOpen'); badge = '—'; }
+      else if (n.expired) { line = t(lang, c.auto ? 'ctEnded' : 'ctExpired'); badge = '—'; }
+      else { line = t(lang, 'ctNext') + ': ' + dateLabel(lang, n.dl); badge = n.left + ' ' + t(lang, 'ctDays'); }
+      return '<div class="ctrow' + (n.expired ? ' is-out' : '') + '">' +
         '<div class="ctmain"><b>' + esc(c.name || '—') + '</b>' +
-        '<span>' + esc(t(lang, 'ctNext')) + ': ' + esc(dateLabel(lang, dl)) + '</span></div>' +
-        '<div class="ctbadge">' + (left !== null ? left + ' ' + esc(t(lang, 'ctDays')) : '—') + '</div>' +
+        '<span>' + esc(line) + '</span></div>' +
+        '<div class="ctbadge">' + esc(badge) + '</div>' +
         '<button class="ctdel" data-ctdel="' + esc(c.id) + '" aria-label="' + esc(t(lang, 'ctDel')) + '">\u00d7</button>' +
         '</div>';
     }).join('');
@@ -373,8 +429,12 @@
         '<label class="field"><span>' + esc(t(lang, 'ctStart')) + '</span><input id="ctStart" type="date" value="' + today + '"></label>' +
         '<p class="hint ctdateline" id="ctStartHint">' + esc(dateLabel(lang, today)) + '</p>' +
         '<div class="grid2">' +
-          '<label class="field"><span>' + esc(t(lang, 'ctMonths')) + '</span><input id="ctMonths" type="number" min="1" step="1" value="12"></label>' +
-          '<label class="field"><span>' + esc(t(lang, 'ctNotice')) + '</span><input id="ctNotice" type="number" min="0" step="1" value="4"></label>' +
+          '<label class="field"><span>' + esc(t(lang, 'ctMonths')) + '</span>' +
+            '<input data-num inputmode="numeric" id="ctMonths" type="text" value="' + esc(raw.ctMonths || '12') + '">' +
+            '<p class="hint fielderr" id="ctMonthsErr"' + (raw.ctMonths ? '' : ' hidden') + '>' + (raw.ctMonths ? esc(t(lang, 'errNumber')) : '') + '</p></label>' +
+          '<label class="field"><span>' + esc(t(lang, 'ctNotice')) + '</span>' +
+            '<input data-num inputmode="numeric" id="ctNotice" type="text" value="' + esc(raw.ctNotice || '4') + '">' +
+            '<p class="hint fielderr" id="ctNoticeErr"' + (raw.ctNotice ? '' : ' hidden') + '>' + (raw.ctNotice ? esc(t(lang, 'errNumber')) : '') + '</p></label>' +
         '</div>' +
         '<label class="chk"><input id="ctAuto" type="checkbox" checked> ' + esc(t(lang, 'ctAuto')) + '</label>' +
         '<label class="field"><span>' + esc(t(lang, 'ctNameLbl')) + '</span><input id="ctName" type="text" maxlength="40" placeholder="' + esc(t(lang, 'ctNamePh')) + '"></label>' +
@@ -390,8 +450,8 @@
 
   function deadlineCard(lang, state) {
     var list = (state.ct || []).map(function (c) {
-      var dl = nextDeadline(c);
-      return { c: c, dl: dl, left: dl ? daysBetween(todayISO(), dl) : null };
+      var n = nextDeadline(c);
+      return { c: c, dl: n.dl, left: n.open || n.expired ? null : n.left };
     }).filter(function (x) { return x.left !== null && x.left <= 90; })
       .sort(function (a, b) { return a.left - b.left; });
     var body = list.length
@@ -412,6 +472,7 @@
     renderMinijob: renderMinijob,
     renderVertraege: renderVertraege,
     deadlineCard: deadlineCard,
+    icon: function (name) { return MI[name] || ''; },
     elterngeld: elterngeld,
     abfindung: abfindung,
     nextDeadline: nextDeadline,

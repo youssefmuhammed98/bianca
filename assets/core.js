@@ -86,6 +86,45 @@
     return Math.floor(x + 1e-9);
   }
 
+  // One way in for every number the user types. German keyboards put the comma
+  // on the decimal key, and a thousands dot is the German convention, so both
+  // separators have to be read the German way: 2,9 -> 2.9 and 1.234,50 -> 1234.5.
+  // Anything that is not a number comes back as NaN so callers can tell an empty
+  // field apart from a typed zero.
+  function parseNum(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : NaN;
+    var s = String(v == null ? '' : v).trim();
+    if (!s) return NaN;
+    s = s.replace(/[\s\u00a0\u202f]/g, '').replace(/[€%]/g, '');
+    if (!s || !/[0-9]/.test(s)) return NaN;
+    var neg = s.charAt(0) === '-';
+    s = s.replace(/-/g, '');
+    if (s.indexOf(',') !== -1) {
+      // comma is the decimal mark: every dot before it is a thousands mark
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      var dots = (s.match(/\./g) || []).length;
+      if (dots > 1 || (dots === 1 && /^[0-9]{1,3}\.[0-9]{3}$/.test(s))) {
+        // 1.234 and 1.234.567 are thousands marks, 2.9 and 8.75 are decimals
+        s = s.replace(/\./g, '');
+      }
+    }
+    if (!/^[0-9]+(\.[0-9]+)?$/.test(s)) return NaN;
+    var n = Number(s);
+    if (!isFinite(n)) return NaN;
+    return neg ? -n : n;
+  }
+
+  // Same, but an unreadable or empty field counts as zero for the maths.
+  function num0(v) {
+    var n = parseNum(v);
+    return isFinite(n) ? n : 0;
+  }
+
+  function isNum(v) {
+    return isFinite(parseNum(v));
+  }
+
   // § 32a Abs. 1 EStG: tax on the (already floored) taxable income
   function tariff(zvE) {
     var x = floorEuro(zvE);
@@ -342,6 +381,9 @@
     tariffSplitting: tariffSplitting,
     marginalRate: marginalRate,
     zoneOf: zoneOf,
+    parseNum: parseNum,
+    num0: num0,
+    isNum: isNum,
     zones: zones,
     vorsorgepauschale: vorsorgepauschale,
     pvEmployeeRate: pvEmployeeRate,
