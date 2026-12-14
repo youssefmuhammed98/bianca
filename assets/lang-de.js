@@ -5,6 +5,8 @@ window.AUSKOMMEN_LANG.de = {
   'nav.salary': 'Gehalt',
   'nav.spend': 'Ausgaben',
   'nav.month': 'Monat',
+  'nav.overview': 'Übersicht',
+  'nav.tools': 'Werkzeuge',
   'nav.year': 'Jahr',
   'nav.law': 'Wissen',
 

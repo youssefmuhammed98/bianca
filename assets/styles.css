@@ -510,3 +510,56 @@ html[lang="ar"] .table th { letter-spacing: 0.02em; text-transform: none; font-s
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------------- modules ---------------- */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid2 .field { margin-bottom: 8px; }
+.segmented.two { grid-template-columns: 1fr 1fr; }
+
+.nb-row {
+  display: grid; grid-template-columns: 1fr 76px 92px; gap: 8px; align-items: center;
+  padding: 7px 0; border-bottom: 1px solid var(--line-2);
+}
+.nb-row:last-of-type { border-bottom: 0; }
+.nb-name { font-size: 13px; font-weight: 600; }
+.nb-amt {
+  width: 100%; text-align: end; padding: 8px 10px; font-size: 14px; font-weight: 600;
+  border-radius: 10px; font-variant-numeric: tabular-nums;
+}
+.nb-key {
+  width: 100%; padding: 8px 10px; font-size: 12px; border-radius: 10px;
+  background-image: none; padding-inline-start: 10px;
+}
+html[dir="rtl"] .nb-key { padding-inline-start: 10px; padding-inline-end: 10px; }
+
+.findings { list-style: none; margin: 0; padding: 0; }
+.finding { padding: 12px 0; border-bottom: 1px solid var(--line-2); }
+.finding:last-child { border-bottom: 0; }
+.finding p { margin: 0 0 4px; font-size: 13.5px; line-height: 1.55; }
+.finding .rule { font-size: 11px; color: var(--mute); }
+.finding .rule a { color: var(--pine-2); text-decoration: none; }
+.finding.bad p:first-child { color: var(--clay); font-weight: 600; }
+.finding.warn p:first-child { color: #8a6a22; font-weight: 600; }
+
+.letter {
+  background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px; font-family: var(--font-latin); font-size: 12px; line-height: 1.6;
+  white-space: pre-wrap; direction: ltr; text-align: left; max-height: 340px; overflow: auto;
+  margin: 0 0 12px;
+}
+
+.toolcard {
+  display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px;
+  width: 100%; text-align: start; font: inherit;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 10px; cursor: pointer;
+}
+.toolcard .ticon {
+  width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  background: var(--pine); color: #f4ead6; font-size: 18px; font-weight: 600;
+}
+.toolcard .tbody { display: flex; flex-direction: column; min-width: 0; }
+.toolcard .tname { font-size: 15px; font-weight: 600; }
+.toolcard .ttag { font-size: 11.5px; color: var(--mute); }
+
+.backrow { padding: 8px 0 4px; font-size: 13px; font-weight: 600; color: var(--pine-2); }

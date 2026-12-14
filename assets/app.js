@@ -46,6 +46,7 @@
     navMonth: svg('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
     navYear: svg('<path d="M4 20v-8M10 20V5M16 20v-6"/><path d="M3 20h18"/>'),
     navLaw: svg('<path d="M4 6a3 3 0 0 1 3-3h13v15H7a3 3 0 0 0-3 3z"/><path d="M4 6v15"/>'),
+    navTools: svg('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 13.5v7M13.5 17h7"/>'),
     scales: svg('<path d="M12 3v17"/><path d="M6 20.5h12"/><path d="M4 7h16"/><path d="M7.2 7 4 13.2a3.2 3.2 0 0 0 6.4 0z"/><path d="M16.8 7 13.6 13.2a3.2 3.2 0 0 0 6.4 0z"/>')
   };
 
@@ -58,7 +59,10 @@
       salary: { gross: 3500, stkl: 1, land: 'NW', kirche: false, kids: 0, zusatz: 2.9 },
       extra: 0,
       bills: [],
-      entries: []
+      entries: [],
+      overview: 'month',
+      nb: { periodEnd: '', received: '', advance: '', total: '', area: '', units: '', heatShare: '', co2: '', lines: {}, keys: {}, checked: false },
+      rv: { pension: '', gross: '', gaps: 0, early: 0 }
     };
   }
 
@@ -70,6 +74,9 @@
     d.entries = Array.isArray(o.entries) ? o.entries : [];
     d.lang = LANG[o.lang] ? o.lang : d.lang;
     d.tab = o.tab || d.tab;
+    d.overview = o.overview === 'year' ? 'year' : 'month';
+    d.nb = Object.assign(d.nb, o.nb || {});
+    d.rv = Object.assign(d.rv, o.rv || {});
     return d;
   }
 
@@ -230,6 +237,23 @@
     };
   }
 
+  var MOD = window.AUSKOMMEN_MODULES;
+
+  /* ---------------- overview: month and year behind one switch ---------------- */
+
+  function overviewSwitch() {
+    var mk = S.overview !== 'year';
+    return '<div class="segmented two" id="ovSwitch" style="margin:6px 0 12px">' +
+      '<button type="button" data-ov="month" class="' + (mk ? 'is-on' : '') + '">' + esc(t('nav.month')) + '</button>' +
+      '<button type="button" data-ov="year" class="' + (!mk ? 'is-on' : '') + '">' + esc(t('nav.year')) + '</button>' +
+    '</div>';
+  }
+
+  function renderOverview() {
+    if (S.overview === 'year') renderYear(overviewSwitch());
+    else renderMonth(overviewSwitch());
+  }
+
   /* ---------------- shell ---------------- */
 
   var app = document.getElementById('app');
@@ -242,8 +266,8 @@
   var TABS = [
     ['salary', ICON.navSalary],
     ['spend', ICON.navSpend],
-    ['month', ICON.navMonth],
-    ['year', ICON.navYear],
+    ['overview', ICON.navMonth],
+    ['tools', ICON.navTools],
     ['law', ICON.navLaw]
   ];
 
@@ -258,15 +282,18 @@
     Array.prototype.forEach.call(langSwitch.children, function (b) {
       b.classList.toggle('is-on', b.dataset.lang === S.lang);
     });
+    var active = (S.tab === 'nebenkosten' || S.tab === 'pension') ? 'tools' : S.tab;
     tabbar.innerHTML = TABS.map(function (tab) {
-      var on = S.tab === tab[0];
+      var on = active === tab[0];
       return '<button role="tab" class="tab' + (on ? ' is-on' : '') + '" data-screen="' + tab[0] + '" aria-selected="' + on + '">' +
         tab[1] + '<span>' + esc(t('nav.' + tab[0])) + '</span></button>';
     }).join('');
     if (S.tab === 'salary') renderSalary();
     else if (S.tab === 'spend') renderSpend();
-    else if (S.tab === 'month') renderMonth();
-    else if (S.tab === 'year') renderYear();
+    else if (S.tab === 'overview') renderOverview();
+    else if (S.tab === 'tools') app.innerHTML = MOD.renderTools({ lang: S.lang, state: S });
+    else if (S.tab === 'nebenkosten') { app.innerHTML = MOD.renderNebenkosten({ lang: S.lang, state: S.nb }); bindModules(); }
+    else if (S.tab === 'pension') { app.innerHTML = MOD.renderPension({ lang: S.lang, state: S.rv }); bindModules(); }
     else renderLaw();
     save();
   }
@@ -641,7 +668,7 @@
 
   var BENCH = { food: 436, transport: 361, housing: 1137, rest: 1098, total: 3032 };
 
-  function renderMonth() {
+  function renderMonth(prefix) {
     var m = money();
     var pctSaved = m.income > 0 ? (m.saved / m.income) * 100 : 0;
     var cats = byCat(entriesOfMonth(monthKey()));
@@ -681,7 +708,7 @@
     else hint = t('month.tight');
 
     app.innerHTML =
-      '<section class="screen is-active">' +
+      '<section class="screen is-active">' + (prefix || '') +
         '<div class="hero">' +
           '<p class="hero-label">' + esc(t('month.saved')) + '</p>' +
           '<p class="hero-value">' + num(m.saved) + ' <span class="cur">€</span></p>' +
@@ -722,7 +749,7 @@
 
   /* ---------------- 4. year ---------------- */
 
-  function renderYear() {
+  function renderYear(prefix) {
     var y = yearData();
     var maxSpent = Math.max.apply(null, y.months.map(function (m) { return m.spent; }).concat([1]));
 
@@ -740,7 +767,7 @@
     }).join('') : '<tr><td colspan="3"><p class="empty">' + esc(t('year.empty')) + '</p></td></tr>';
 
     app.innerHTML =
-      '<section class="screen is-active">' +
+      '<section class="screen is-active">' + (prefix || '') +
         '<div class="hero">' +
           '<p class="hero-label">' + esc(t('year.saved', { year: y.year })) + '</p>' +
           '<p class="hero-value">' + num(y.saved) + ' <span class="cur">€</span></p>' +
@@ -856,6 +883,50 @@
     });
   }
 
+  /* ---------------- module inputs ---------------- */
+
+  function bindModules() {
+    var check = document.getElementById('nbCheck');
+    if (check) check.addEventListener('click', function () {
+      S.nb.checked = true; save(); render();
+    });
+    var copy = document.getElementById('nbCopy');
+    if (copy) copy.addEventListener('click', function () {
+      var el = document.getElementById('nbLetter');
+      var text = el ? el.textContent : '';
+      var done = function () {
+        var msg = document.getElementById('nbCopyMsg');
+        if (msg) msg.textContent = MOD.t(S.lang, 'nbCopied');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+        document.body.removeChild(ta); done();
+      }
+    });
+    var calc = document.getElementById('rvCalc');
+    if (calc) calc.addEventListener('click', function () { save(); render(); });
+  }
+
+  function moduleInput(ev) {
+    var el = ev.target;
+    var nb = el.getAttribute && el.getAttribute('data-nb');
+    if (nb) { S.nb.lines[nb] = el.value; save(); return true; }
+    var nbk = el.getAttribute && el.getAttribute('data-nbkey');
+    if (nbk) { S.nb.keys[nbk] = el.value; save(); return true; }
+    var map = {
+      nbPeriod: 'periodEnd', nbReceived: 'received', nbAdvance: 'advance', nbTotal: 'total',
+      nbArea: 'area', nbUnits: 'units', nbHeatShare: 'heatShare', nbCo2: 'co2'
+    };
+    if (map[el.id]) { S.nb[map[el.id]] = el.value; S.nb.checked = false; save(); return true; }
+    var rvmap = { rvPension: 'pension', rvGross: 'gross', rvGaps: 'gaps', rvEarly: 'early' };
+    if (rvmap[el.id]) { S.rv[rvmap[el.id]] = el.value; save(); return true; }
+    return false;
+  }
+
   /* ---------------- wiring ---------------- */
 
   tabbar.addEventListener('click', function (ev) {
@@ -872,7 +943,16 @@
     render();
   });
 
+  app.addEventListener('input', function (ev) {
+    moduleInput(ev);
+  });
+  app.addEventListener('change', function (ev) {
+    if (moduleInput(ev)) { if (ev.target.id === 'rvGaps' || ev.target.id === 'rvEarly') render(); }
+  });
+
   app.addEventListener('click', function (ev) {
+    var ov = ev.target.closest('[data-ov]');
+    if (ov) { S.overview = ov.dataset.ov; render(); return; }
     var go = ev.target.closest('[data-go]');
     if (go) { S.tab = go.dataset.go; render(); return; }
     var del = ev.target.closest('[data-del]');

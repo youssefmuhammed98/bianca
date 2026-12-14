@@ -5,6 +5,8 @@ window.AUSKOMMEN_LANG.en = {
   'nav.salary': 'Salary',
   'nav.spend': 'Spending',
   'nav.month': 'Month',
+  'nav.overview': 'Overview',
+  'nav.tools': 'Tools',
   'nav.year': 'Year',
   'nav.law': 'Basics',
 

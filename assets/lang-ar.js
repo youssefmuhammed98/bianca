@@ -5,6 +5,8 @@ window.AUSKOMMEN_LANG.ar = {
   'nav.salary': 'الراتب',
   'nav.spend': 'المصاريف',
   'nav.month': 'الشهر',
+  'nav.overview': 'الملخص',
+  'nav.tools': 'الأدوات',
   'nav.year': 'السنة',
   'nav.law': 'القانون',
 
