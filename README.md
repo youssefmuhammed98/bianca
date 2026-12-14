@@ -1,4 +1,4 @@
-# Auskommen
+# Bianca
 
 An installable web app for people in Germany: gross-to-net salary with every deduction broken
 out, daily expenses, and what you saved this month. Arabic, English and German, one switch in
@@ -6,6 +6,16 @@ the header. Arabic is RTL, German is written as German rather than translated.
 
 Everything is static. No build step, no server, no account, no tracking. The salary, the
 expenses and the savings never leave the device: they are kept in the browser's local storage.
+
+## The name
+
+The app is called **Bianca** as a working name, and the name is temporary. It lives in exactly three places:
+
+1. `assets/app.js`: `var BRAND = 'Bianca'`, which drives the header, the page title and every screen.
+2. `manifest.webmanifest`: `name`, `short_name` and `description`.
+3. `index.html`: the `<title>`, the `<h1 id="appName">` and the meta description, which are the static fallback before the script runs.
+
+To rename, change those three and nothing else. Everything else that still says "auskommen" is an internal identifier and stays: the `AUSKOMMEN_*` globals, the `auskommen.v1` storage key (renaming it would wipe saved months) and the `auskommen-vN` cache name in `sw.js`.
 
 ## What is in the repository
 

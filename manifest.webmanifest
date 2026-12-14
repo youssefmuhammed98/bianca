@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Auskommen — Gehalt, Ausgaben, Überblick",
-  "short_name": "Auskommen",
-  "description": "Auskommen: German gross-to-net salary, monthly expenses and a yearly overview. Arabic, English, German.",
+  "name": "Bianca — Gehalt, Ausgaben, Überblick",
+  "short_name": "Bianca",
+  "description": "Bianca: German gross-to-net salary, monthly expenses and a yearly overview. Arabic, English, German.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",

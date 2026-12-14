@@ -9,7 +9,7 @@
  * Bump VERSION whenever index.html, the assets or this list change. That is the
  * only cache invalidation mechanism, and it is deliberate: no build step.
  */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'auskommen-' + VERSION;
 const ASSETS = [
   './',
@@ -24,6 +24,8 @@ const ASSETS = [
   './assets/tax-data.js',
   './assets/tax-i18n.js',
   './assets/tax.js',
+  './assets/lang-tools.js',
+  './assets/tools2.js',
   './assets/app.js',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'

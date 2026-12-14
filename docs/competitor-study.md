@@ -62,7 +62,7 @@ calculators, mostly web forms that ask for the Renteninformation figures.
   51,944 €, one point costs 9,661.58 €, voluntary contributions 112.16–1,571.70 € a month, 0.3 % per
   month early-retirement deduction), each with the Deutsche Rentenversicherung source named on screen.
 
-## 5. Adopted into Auskommen
+## 5. Adopted into Bianca
 
 | Taken from | What | Where it landed |
 |---|---|---|

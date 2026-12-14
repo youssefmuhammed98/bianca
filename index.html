@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Auskommen — Gehalt, Ausgaben, Überblick 2026</title>
+<title>Bianca — Gehalt, Ausgaben, Überblick 2026</title>
 <meta name="theme-color" content="#0d3b3f">
-<meta name="description" content="Auskommen: German gross-to-net salary, monthly expenses, yearly overview. Arabic, English and German. Works offline.">
+<meta name="description" content="Bianca: German gross-to-net salary, monthly expenses, yearly overview. Arabic, English and German. Works offline.">
 <!-- Every path is relative so the app works at a domain root and under /repo-name/ alike. -->
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/icons/icon-192.png" sizes="192x192">
@@ -19,10 +19,11 @@
   <div class="wordmark">
     <span id="brandMark" aria-hidden="true"></span>
     <div>
-      <h1 class="name" id="appName">Auskommen</h1>
+      <h1 class="name" id="appName">Bianca</h1>
       <span class="sub" id="appTag">Gut auskommen</span>
     </div>
   </div>
+  <button class="menubtn" id="menuBtn" type="button" aria-label="Menu"><span></span><span></span><span></span></button>
   <div class="lang" id="langSwitch" role="group" aria-label="Language">
     <button type="button" data-lang="ar">ع</button>
     <button type="button" data-lang="en">EN</button>
@@ -42,6 +43,8 @@
 <script src="./assets/tax-data.js"></script>
 <script src="./assets/tax-i18n.js"></script>
 <script src="./assets/tax.js"></script>
+<script src="./assets/lang-tools.js"></script>
+<script src="./assets/tools2.js"></script>
 <script src="./assets/app.js"></script>
 </body>
 </html>
