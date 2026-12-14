@@ -1202,9 +1202,18 @@
   function moduleInput(ev) {
     var el = ev.target;
     var nb = el.getAttribute && el.getAttribute('data-nb');
-    if (nb) { S.nb.lines[nb] = el.value; save(); return true; }
+    if (nb) {
+      S.nb.lines[nb] = el.value; save();
+      // the verdict next to the line follows what is typed, in place
+      if (MOD.refreshNbRow) MOD.refreshNbRow(S.lang, S.nb, nb);
+      return true;
+    }
     var nbk = el.getAttribute && el.getAttribute('data-nbkey');
-    if (nbk) { S.nb.keys[nbk] = el.value; save(); return true; }
+    if (nbk) {
+      S.nb.keys[nbk] = el.value; save();
+      if (MOD.refreshNbRow) MOD.refreshNbRow(S.lang, S.nb, nbk);
+      return true;
+    }
     var map = {
       nbPeriod: 'periodEnd', nbReceived: 'received', nbAdvance: 'advance', nbTotal: 'total',
       nbArea: 'area', nbUnits: 'units', nbHeatShare: 'heatShare', nbCo2: 'co2'

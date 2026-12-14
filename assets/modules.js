@@ -57,6 +57,19 @@
       nbCo2Missing: 'فيه تكلفة تدفئة من غير ما الكشف يوضح توزيع تكلفة CO₂. اطلب التوزيع (§ 5 CO2KostAufG).',
       nbCo2Share: 'انبعاثات {kg} كجم/م²/سنة معناها نصيبك {tenant}% ونصيب المالك {landlord}% من تكلفة CO₂ (ملحق CO2KostAufG).',
       nbRule: 'النص',
+      nbOk: 'سليم',
+      nbWarn: 'راجع',
+      nbBad: 'مش مسموح',
+      nbNoteOk: '{item}: مسموح تحميله عليك، البند رقم {nr} في § 2 BetrKV.',
+      nbNoteNot: '{item}: مش من مصاريف التشغيل اللي تتحمل على المستأجر (§ 1 Abs. 2 BetrKV).',
+      nbNoteHeat: '{item}: لازم يتحسب على الاستهلاك بنسبة 50% على الأقل (§ 7 Abs. 1 HeizkostenV).',
+      nbNoteKey: '{item}: من غير اتفاق مكتوب، القسمة بتكون على المساحة (§ 556a Abs. 1 BGB).',
+      nbLegend: 'العلامة جنب كل بند: سليم، راجع، أو مش مسموح. وكل بند جنبه نص القانون.',
+      nbSumLine: 'مجموع البنود: {sum} €',
+      nbDeadlineMissing: 'اكتب تاريخ وصول الكشف، وهنا يظهر آخر ميعاد للاعتراض (12 شهر، § 556 Abs. 3 BGB).',
+      rvYearTable: 'كل سنة ناقصة لوحدها',
+      rvYearHead: 'الخسارة في الشهر · تكلفة الشراء',
+      rvYearN: 'سنة {n}',
       nbVerify: 'الأرقام دي محسوبة من نص القانون، ومش بديل عن مراجعة جمعية المستأجرين.',
       rvPensionNow: 'معاشك المتوقع في الشهر (من ورقة المعاش)',
       rvGross: 'مرتبك الإجمالي في الشهر',
@@ -77,6 +90,7 @@
       rvNoInput: 'اكتب معاشك المتوقع الأول.',
       rvSrc: 'المصادر: قيمة المعاش الحالية · aktueller Rentenwert 42,52 € (من 1.7.2026)، متوسط الدخل 2026 51.944 €، سعر النقطة 9.661,58 €، الحد الأدنى والأقصى للمساهمة الاختيارية 112,16 و1.571,70 € في الشهر — كلها من Deutsche Rentenversicherung.',
       disc: 'ده فحص للقواعد مش حكم قانوني، ومش استشارة. القرار النهائي للمحامي أو جمعية المستأجرين.',
+      discRv: 'حساب بقيم Deutsche Rentenversicherung، ومش استشارة. القرار النهائي ليك.',
       discNb: 'فحص للقواعد، وليس حكمًا قضائيًا. ما يجوز تحميله عليك في حالتك يقرره محامٍ أو جمعية المستأجرين.',
       discTax: 'المنطق التشريعي: هذه البنود قائمة. يمكنك المطالبة إذا تحققت شروطها. ومصلحة الضرائب تفحص كل حالة على حدة.'
     },
@@ -127,6 +141,19 @@
       nbCo2Missing: 'There is a heating cost but no CO₂ split. Ask for the split (§ 5 CO2KostAufG).',
       nbCo2Share: '{kg} kg/m²/year means you carry {tenant} % and the landlord {landlord} % of the CO₂ cost (Anlage CO2KostAufG).',
       nbRule: 'The rule',
+      nbOk: 'fine',
+      nbWarn: 'check',
+      nbBad: 'not allowed',
+      nbNoteOk: '{item}: chargeable, item {nr} of § 2 BetrKV.',
+      nbNoteNot: '{item}: not an operating cost that can be charged to a tenant (§ 1 Abs. 2 BetrKV).',
+      nbNoteHeat: '{item}: must be billed at least half by consumption (§ 7 Abs. 1 HeizkostenV).',
+      nbNoteKey: '{item}: without an agreement the costs are split by floor area (§ 556a Abs. 1 BGB).',
+      nbLegend: 'The mark next to each line says fine, check, or not allowed. Every line names the provision.',
+      nbSumLine: 'The lines add up to {sum} €',
+      nbDeadlineMissing: 'Enter when the statement reached you and the deadline appears here (twelve months, § 556 Abs. 3 BGB).',
+      rvYearTable: 'Each missing year on its own',
+      rvYearHead: 'Loss per month · buying it back',
+      rvYearN: 'Year {n}',
       nbVerify: 'These are arithmetic checks against the statute, not a substitute for the tenants association.',
       rvPensionNow: 'Your projected monthly pension (from the statement)',
       rvGross: 'Your gross salary per month',
@@ -147,6 +174,7 @@
       rvNoInput: 'Enter your projected pension first.',
       rvSrc: 'Sources: pension point value 42,52 € (from 1 July 2026), average income 2026 of 51.944 €, one point costs 9.661,58 €, voluntary contributions 112,16 to 1.571,70 € a month, all from the Deutsche Rentenversicherung.',
       disc: 'A rule check, not a legal ruling, and not advice. The final call belongs to a lawyer or the tenants association.',
+      discRv: 'A calculation with the figures of the Deutsche Rentenversicherung, not advice. The decision is yours.',
       discNb: 'A rule check, not a legal ruling. Whether an item may be charged in your case is for a lawyer or the tenants association to decide.',
       discTax: 'The legislator provides for these items. You can claim them if the conditions are met. The tax office decides each case on its own facts.'
     },
@@ -197,6 +225,19 @@
       nbCo2Missing: 'Es gibt Heizkosten, aber keine CO₂-Aufteilung. Fordern Sie die Aufteilung an (§ 5 CO2KostAufG).',
       nbCo2Share: '{kg} kg/m²/Jahr bedeutet: Sie tragen {tenant} %, der Vermieter {landlord} % der CO₂-Kosten (Anlage CO2KostAufG).',
       nbRule: 'Die Regel',
+      nbOk: 'in Ordnung',
+      nbWarn: 'prüfen',
+      nbBad: 'nicht zulässig',
+      nbNoteOk: '{item}: umlagefähig, Nr. {nr} in § 2 BetrKV.',
+      nbNoteNot: '{item}: keine Betriebskosten, die auf den Mieter abgewälzt werden dürfen (§ 1 Abs. 2 BetrKV).',
+      nbNoteHeat: '{item}: mindestens zur Hälfte nach Verbrauch abzurechnen (§ 7 Abs. 1 HeizkostenV).',
+      nbNoteKey: '{item}: ohne Vereinbarung wird nach Wohnfläche verteilt (§ 556a Abs. 1 BGB).',
+      nbLegend: 'Die Marke neben jeder Zeile heißt: in Ordnung, prüfen oder nicht zulässig. Jede Zeile nennt die Norm.',
+      nbSumLine: 'Summe der Zeilen: {sum} €',
+      nbDeadlineMissing: 'Tragen Sie ein, wann die Abrechnung zugegangen ist, dann steht hier die Frist (zwölf Monate, § 556 Abs. 3 BGB).',
+      rvYearTable: 'Jedes fehlende Jahr einzeln',
+      rvYearHead: 'Verlust im Monat · Nachkauf',
+      rvYearN: 'Jahr {n}',
       nbVerify: 'Das sind Rechenprüfungen gegen den Gesetzestext, kein Ersatz für den Mieterverein.',
       rvPensionNow: 'Voraussichtliche Monatsrente (aus der Renteninformation)',
       rvGross: 'Bruttogehalt im Monat',
@@ -217,6 +258,7 @@
       rvNoInput: 'Bitte zuerst die voraussichtliche Rente eintragen.',
       rvSrc: 'Quellen: aktueller Rentenwert 42,52 € (ab 1.7.2026), Durchschnittsentgelt 2026 51.944 €, ein Punkt kostet 9.661,58 €, freiwillige Beiträge 112,16 bis 1.571,70 € monatlich, alles Deutsche Rentenversicherung.',
       disc: 'Eine Regelprüfung, kein Rechtsurteil und keine Beratung. Die Entscheidung liegt beim Anwalt oder Mieterverein.',
+      discRv: 'Eine Rechnung mit den Werten der Deutschen Rentenversicherung, keine Beratung. Die Entscheidung bleibt bei Ihnen.',
       discNb: 'Eine Regelprüfung, kein Rechtsurteil. Ob ein Posten in Ihrem Fall nicht berechnet werden darf, entscheidet der Mieterverein oder ein Anwalt.',
       discTax: 'Der Gesetzgeber sieht vor, dass diese Posten gelten. Sie können geltend machen, wenn die Voraussetzungen erfüllt sind. Das Finanzamt prüft im Einzelfall.'
     }
@@ -263,11 +305,21 @@
   var ABSCHLAG_PRO_MONAT = 0.003;
   var ABSCHLAG_MAX = 0.144;
 
+  // "§ 7 Abs. 1 HeizkostenV" inside an Arabic sentence must keep its own
+  // direction, otherwise the section sign jumps to the other end of the phrase.
+  function lawIso(s) {
+    return String(s).replace(/(§\s*\d+[a-z]?(?:\s+Abs\.\s*\d+)?(?:\s+Satz\s*\d+)?(?:\s+Nr\.\s*\d+)?(?:\s+(?:BGB|BetrKV|HeizkostenV|CO2KostAufG|SGB\s+VI|EStG|BEEG|KSchG|TzBfG)))/g,
+      function (m) {
+        // isolated, and with non-breaking spaces so a line wrap cannot split it
+        return '\u2066' + m.replace(/ /g, '\u00a0') + '\u2069';
+      });
+  }
+
   function t(lang, key, vars) {
     var pack = M[lang] || M.en;
     var s = pack[key] !== undefined ? pack[key] : (M.en[key] !== undefined ? M.en[key] : key);
     if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); });
-    return s;
+    return lang === 'ar' ? lawIso(s) : s;
   }
 
   function nf(lang, v, dec) {
@@ -310,6 +362,55 @@
 
   /* ---------------- operating cost check ---------------- */
 
+  // The catalogue of § 2 BetrKV, in the order of the statute. nr 0 means the
+  // item is not in the catalogue at all, so it can never be charged on.
+  var NB_ITEMS = [
+    { id: 'grundsteuer', nr: 1, key: 'area', keys: ['area', 'units', 'persons'], de: 'Grundsteuer', en: 'Property tax', ar: 'الضريبة العقارية' },
+    { id: 'wasser', nr: 2, key: 'consumption', keys: ['consumption', 'area', 'units', 'persons'], de: 'Wasser', en: 'Water', ar: 'المياه' },
+    { id: 'abwasser', nr: 3, key: 'consumption', keys: ['consumption', 'area', 'units', 'persons'], de: 'Entwässerung', en: 'Sewage', ar: 'الصرف' },
+    { id: 'heizung', nr: 4, key: 'consumption', keys: ['consumption'], de: 'Heizung', en: 'Heating', ar: 'التدفئة' },
+    { id: 'warmwasser', nr: 5, key: 'consumption', keys: ['consumption'], de: 'Warmwasser', en: 'Hot water', ar: 'المياه الساخنة' },
+    { id: 'aufzug', nr: 7, key: 'units', keys: ['units', 'area', 'persons'], de: 'Aufzug', en: 'Lift', ar: 'الأسانسير' },
+    { id: 'strassen', nr: 8, key: 'area', keys: ['area', 'units', 'persons'], de: 'Straßenreinigung', en: 'Street cleaning', ar: 'تنظيف الشارع' },
+    { id: 'muell', nr: 8, key: 'units', keys: ['units', 'area', 'persons'], de: 'Müllbeseitigung', en: 'Waste collection', ar: 'الزبالة' },
+    { id: 'reinigung', nr: 9, key: 'area', keys: ['area', 'units', 'persons'], de: 'Gebäudereinigung', en: 'Building cleaning', ar: 'تنظيف المبنى' },
+    { id: 'garten', nr: 10, key: 'area', keys: ['area', 'units', 'persons'], de: 'Gartenpflege', en: 'Garden', ar: 'الحديقة' },
+    { id: 'beleuchtung', nr: 11, key: 'area', keys: ['area', 'units', 'persons'], de: 'Beleuchtung', en: 'Lighting', ar: 'نور السلم' },
+    { id: 'schornstein', nr: 12, key: 'area', keys: ['area', 'units', 'persons'], de: 'Schornsteinreinigung', en: 'Chimney sweep', ar: 'تنظيف المدخنة' },
+    { id: 'versicherung', nr: 13, key: 'area', keys: ['area', 'units', 'persons'], de: 'Sach- und Haftpflichtversicherung', en: 'Building insurance', ar: 'تأمين المبنى' },
+    { id: 'hauswart', nr: 14, key: 'units', keys: ['units', 'area', 'persons'], de: 'Hauswart', en: 'Caretaker', ar: 'الفرّاش' },
+    { id: 'antenne', nr: 15, key: 'units', keys: ['units', 'area', 'persons'], de: 'Antenne / Breitband', en: 'Aerial / broadband', ar: 'الهوائي / الإنترنت' },
+    { id: 'waesche', nr: 16, key: 'units', keys: ['units', 'area', 'persons'], de: 'Waschküche', en: 'Laundry room', ar: 'غرفة الغسيل' },
+    { id: 'sonstiges', nr: 17, key: 'area', keys: ['area', 'units', 'persons'], de: 'Sonstige Kosten (Nr. 17)', en: 'Other costs (no. 17)', ar: 'بنود أخرى (رقم 17)' },
+    { id: 'verwaltung', nr: 0, key: 'area', keys: ['area', 'units', 'persons'], de: 'Verwaltung', en: 'Administration', ar: 'مصاريف إدارة' },
+    { id: 'instand', nr: 0, key: 'area', keys: ['area', 'units', 'persons'], de: 'Reparatur / Instandhaltung', en: 'Repairs / maintenance', ar: 'إصلاحات وصيانة' }
+  ];
+
+  var NB_LAW = {
+    cat: 'https://www.gesetze-im-internet.de/betrkv/__2.html',
+    notCost: 'https://www.gesetze-im-internet.de/betrkv/__1.html',
+    keys: 'https://www.gesetze-im-internet.de/bgb/__556a.html',
+    period: 'https://www.gesetze-im-internet.de/bgb/__556.html',
+    heat: 'https://www.gesetze-im-internet.de/heizkostenv/__7.html',
+    cut: 'https://www.gesetze-im-internet.de/heizkostenv/__12.html',
+    co2: 'https://www.gesetze-im-internet.de/co2kostaufg/__5.html',
+    co2table: 'https://www.gesetze-im-internet.de/co2kostaufg/anlage.html'
+  };
+
+  var KEYS = ['area', 'units', 'persons', 'consumption'];
+  var KEY_LABEL = {
+    area: { ar: 'مساحة', en: 'Area', de: 'Fläche' },
+    units: { ar: 'وحدات', en: 'Units', de: 'Einheiten' },
+    persons: { ar: 'أفراد', en: 'People', de: 'Personen' },
+    consumption: { ar: 'استهلاك', en: 'Consumption', de: 'Verbrauch' }
+  };
+
+  // Anlage CO2KostAufG, ten steps
+  var CO2_TABLE = [
+    [12, 100], [17, 90], [22, 80], [27, 70], [32, 60],
+    [37, 50], [42, 40], [47, 30], [52, 20], [Infinity, 5]
+  ];
+
   function co2Split(kg) {
     for (var i = 0; i < CO2_TABLE.length; i++) {
       if (kg < CO2_TABLE[i][0]) return { tenant: CO2_TABLE[i][1], landlord: 100 - CO2_TABLE[i][1] };
@@ -317,19 +418,44 @@
     return { tenant: 5, landlord: 95 };
   }
 
+  // One verdict per line: may it be charged at all, and is the key the statement
+  // uses one the law allows for this item.
+  function nbVerdict(lang, item, amount, key) {
+    if (!(amount > 0)) return null;
+    var k = key || item.key;
+    if (!item.nr) {
+      return { level: 'bad', code: 'not', item: item, rule: '§ 1 Abs. 2 BetrKV', url: NB_LAW.notCost };
+    }
+    if (item.id === 'heizung' || item.id === 'warmwasser') {
+      if (k !== 'consumption') return { level: 'bad', code: 'heat', item: item, rule: '§ 7 Abs. 1 HeizkostenV', url: NB_LAW.heat };
+      return { level: 'ok', code: 'ok', item: item, rule: '§ 2 Nr. ' + item.nr + ' BetrKV · § 7 HeizkostenV', url: NB_LAW.heat };
+    }
+    if (k === 'consumption' && item.id !== 'wasser' && item.id !== 'abwasser') {
+      return { level: 'warn', code: 'key', item: item, rule: '§ 556a Abs. 1 BGB', url: NB_LAW.keys };
+    }
+    return { level: 'ok', code: 'ok', item: item, rule: '§ 2 Nr. ' + item.nr + ' BetrKV', url: NB_LAW.cat };
+  }
+
+  function nbNote(lang, v) {
+    if (!v) return '';
+    if (v.code === 'not') return t(lang, 'nbNoteNot', { item: v.item[lang] || v.item.en });
+    if (v.code === 'heat') return t(lang, 'nbNoteHeat', { item: v.item[lang] || v.item.en });
+    if (v.code === 'key') return t(lang, 'nbNoteKey', { item: v.item[lang] || v.item.en });
+    return t(lang, 'nbNoteOk', { item: v.item[lang] || v.item.en, nr: v.item.nr });
+  }
+
   function nbFindings(lang, st) {
     var out = [];
+    var rows = [];
     var sum = 0;
     NB_ITEMS.forEach(function (item) {
       var v = pz(st.lines && st.lines[item.id]);
       sum += v;
-      if (item.id === 'verwaltung' && v > 0) {
-        out.push({
-          level: 'bad',
-          text: t(lang, 'nbNotAllowed', { item: item[lang] }),
-          rule: '§ 1 Abs. 2 BetrKV',
-          url: 'https://www.gesetze-im-internet.de/betrkv/__1.html'
-        });
+      var key = (st.keys && st.keys[item.id]) || item.key;
+      var verdict = nbVerdict(lang, item, v, key);
+      rows.push({ item: item, amount: v, key: key, verdict: verdict });
+      if (verdict && verdict.level !== 'ok') {
+        out.push({ level: verdict.level, text: nbNote(lang, verdict), rule: verdict.rule, url: verdict.url });
       }
     });
 
@@ -337,35 +463,15 @@
     if (heating > 0) {
       var share = has(st.heatShare) ? pn(st.heatShare) : null;
       if (share === null) {
-        out.push({
-          level: 'bad',
-          text: t(lang, 'nbHeatCut'),
-          rule: '§ 12 HeizkostenV',
-          url: 'https://www.gesetze-im-internet.de/heizkostenv/__12.html'
-        });
+        out.push({ level: 'bad', text: t(lang, 'nbHeatCut'), rule: '§ 12 Abs. 1 HeizkostenV', url: NB_LAW.cut });
       } else if (share < 50 || share > 70) {
-        out.push({
-          level: 'bad',
-          text: t(lang, 'nbHeatRange', { share: nf(lang, share, 0) }),
-          rule: '§ 7 HeizkostenV',
-          url: 'https://www.gesetze-im-internet.de/heizkostenv/__7.html'
-        });
+        out.push({ level: 'bad', text: t(lang, 'nbHeatRange', { share: nf(lang, share, 0) }), rule: '§ 7 Abs. 1 HeizkostenV', url: NB_LAW.heat });
       }
       if (!has(st.co2)) {
-        out.push({
-          level: 'warn',
-          text: t(lang, 'nbCo2Missing'),
-          rule: '§ 5 CO2KostAufG',
-          url: 'https://www.gesetze-im-internet.de/co2kostaufg/__5.html'
-        });
+        out.push({ level: 'warn', text: t(lang, 'nbCo2Missing'), rule: '§ 5 CO2KostAufG', url: NB_LAW.co2 });
       } else {
         var s2 = co2Split(pn(st.co2));
-        out.push({
-          level: 'info',
-          text: t(lang, 'nbCo2Share', { kg: nf(lang, st.co2, 0), tenant: s2.tenant, landlord: s2.landlord }),
-          rule: 'Anlage CO2KostAufG',
-          url: 'https://www.gesetze-im-internet.de/co2kostaufg/anlage.html'
-        });
+        out.push({ level: 'info', text: t(lang, 'nbCo2Share', { kg: nf(lang, st.co2, 0), tenant: s2.tenant, landlord: s2.landlord }), rule: 'Anlage CO2KostAufG', url: NB_LAW.co2table });
       }
     }
 
@@ -373,11 +479,8 @@
     if (total > 0 && Math.abs(sum - total) > 1) {
       out.push({
         level: 'warn',
-        text: t(lang, 'nbTotalMismatch', {
-          sum: nf(lang, sum), total: nf(lang, total), diff: nf(lang, Math.abs(sum - total))
-        }),
-        rule: '§ 556 Abs. 3 BGB',
-        url: 'https://www.gesetze-im-internet.de/bgb/__556.html'
+        text: t(lang, 'nbTotalMismatch', { sum: nf(lang, sum), total: nf(lang, total), diff: nf(lang, Math.abs(sum - total)) }),
+        rule: '§ 556 Abs. 3 BGB', url: NB_LAW.period
       });
     }
 
@@ -386,12 +489,8 @@
       var bal = advance - total;
       out.push({
         level: 'info',
-        text: t(lang, 'nbBalance', {
-          amount: nf(lang, Math.abs(bal)),
-          side: bal >= 0 ? t(lang, 'nbDebt') : t(lang, 'nbCredit')
-        }),
-        rule: '§ 556 Abs. 3 BGB',
-        url: 'https://www.gesetze-im-internet.de/bgb/__556.html'
+        text: t(lang, 'nbBalance', { amount: nf(lang, Math.abs(bal)), side: bal >= 0 ? t(lang, 'nbDebt') : t(lang, 'nbCredit') }),
+        rule: '§ 556 Abs. 3 BGB', url: NB_LAW.period
       });
     }
 
@@ -399,15 +498,10 @@
     if (st.periodEnd && st.received) {
       var late = daysBetween(st.periodEnd, st.received);
       if (late > 365) {
-        out.push({
-          level: 'bad',
-          text: t(lang, 'nbLate'),
-          rule: '§ 556 Abs. 3 BGB',
-          url: 'https://www.gesetze-im-internet.de/bgb/__556.html'
-        });
+        out.push({ level: 'bad', text: t(lang, 'nbLate'), rule: '§ 556 Abs. 3 BGB', url: NB_LAW.period });
       }
     }
-    return { list: out, sum: sum, deadline: deadline };
+    return { list: out, rows: rows, sum: sum, deadline: deadline };
   }
 
   function objectionLetter(lang, st, found) {
@@ -440,6 +534,48 @@
     ].join('\n');
   }
 
+  // The mark and the line under it for one position. Used by the screen and by
+  // the live update while the visitor types.
+  function nbChipNote(lang, item, val, chosen) {
+    var verdict = nbVerdict(lang, item, pz(val), chosen || item.key);
+    if (!verdict) return { chip: '', note: '' };
+    var cls = verdict.level === 'ok' ? 'ok' : (verdict.level === 'warn' ? 'warn' : 'bad');
+    var label = verdict.level === 'ok' ? t(lang, 'nbOk') : (verdict.level === 'warn' ? t(lang, 'nbWarn') : t(lang, 'nbBad'));
+    var chip = '<span class="nb-verdict ' + cls + '">' + esc(label) + '</span>';
+    // a line that is fine needs only the norm next to it; a flagged line needs
+    // the reason, and the norm is already inside that sentence
+    var note = verdict.level === 'ok'
+      ? '<p class="nb-note ok"><a href="' + verdict.url + '" target="_blank" rel="noopener"><span dir="ltr">' + esc(verdict.rule) + '</span> ↗</a></p>'
+      : '<p class="nb-note ' + cls + '">' + esc(nbNote(lang, verdict)) +
+        ' <a href="' + verdict.url + '" target="_blank" rel="noopener">↗</a></p>';
+    return { chip: chip, note: note, level: cls };
+  }
+
+  // Repaint one position in place, so a verdict follows what is typed without
+  // re-rendering the screen under the caret.
+  function refreshNbRow(lang, st, itemId) {
+    var item = null;
+    for (var i = 0; i < NB_ITEMS.length; i++) if (NB_ITEMS[i].id === itemId) item = NB_ITEMS[i];
+    if (!item) return;
+    var input = document.querySelector('input[data-nb="' + itemId + '"]');
+    if (!input) return;
+    var box = input.closest ? input.closest('.nb-item') : null;
+    if (!box) return;
+    var chosen = (st.keys && st.keys[itemId]) || item.key;
+    var parts = nbChipNote(lang, item, st.lines && st.lines[itemId], chosen);
+    var chipSlot = box.querySelector('.nb-chip');
+    var noteSlot = box.querySelector('.nb-note');
+    if (chipSlot) chipSlot.innerHTML = parts.chip;
+    if (noteSlot) {
+      noteSlot.className = 'nb-note' + (parts.level ? ' ' + parts.level : '');
+      noteSlot.innerHTML = parts.note ? parts.note.replace(/^<p[^>]*>|<\/p>$/g, '') : '';
+    }
+    var sum = 0;
+    NB_ITEMS.forEach(function (it) { sum += pz(st.lines && st.lines[it.id]); });
+    var sumEl = document.querySelector('.nb-sum');
+    if (sumEl) sumEl.textContent = t(lang, 'nbSumLine', { sum: nf(lang, sum) });
+  }
+
   function renderNebenkosten(ctx) {
     var lang = ctx.lang, st = ctx.state, t2 = function (k, v) { return t(lang, k, v); };
     var found = nbFindings(lang, st);
@@ -448,14 +584,21 @@
     var rows = NB_ITEMS.map(function (item) {
       var val = st.lines && st.lines[item.id] !== undefined ? st.lines[item.id] : '';
       var chosen = (st.keys && st.keys[item.id]) || item.key;
+      var parts = nbChipNote(lang, item, val, chosen);
+      var chip = parts.chip;
+      var note = parts.note;
       var keySel = '<select class="nb-key" data-nbkey="' + item.id + '">' + KEYS.map(function (k) {
         var sel = chosen === k ? ' selected' : '';
-        return '<option value="' + k + '"' + sel + '>' + esc(KEY_LABEL[k][lang] || KEY_LABEL[k].en) + '</option>';
+        var dis = item.keys.indexOf(k) === -1 ? ' class="off"' : '';
+        return '<option value="' + k + '"' + sel + dis + '>' + esc(KEY_LABEL[k][lang] || KEY_LABEL[k].en) + '</option>';
       }).join('') + '</select>';
-      return '<div class="nb-row">' +
-        '<div class="nb-name">' + esc(item[lang] || item.en) + '</div>' +
-        '<input data-num class="nb-amt" type="text" inputmode="decimal" data-nb="' + item.id + '" value="' + val + '" placeholder="0">' +
-        keySel +
+      return '<div class="nb-item">' +
+        '<div class="nb-row">' +
+          '<div class="nb-name"><span class="nb-label">' + esc(item[lang] || item.en) + '</span>' +
+            '<span class="nb-chip">' + chip + '</span></div>' +
+          '<input data-num class="nb-amt" type="text" inputmode="decimal" data-nb="' + item.id + '" value="' + esc(val) + '" placeholder="0">' +
+          keySel +
+        '</div>' + (note || '<p class="nb-note"></p>') +
         '</div>';
     }).join('');
 
@@ -464,20 +607,22 @@
       var deadlineHtml = '';
       if (found.deadline) {
         var left = daysBetween(today(), found.deadline);
-        if (left < 0) deadlineHtml = '<p class="hint">' + esc(t2('nbDeadlinePassed', { date: fmtDate(lang, found.deadline) })) + '</p>';
-        else if (left <= 30) deadlineHtml = '<p class="hint" style="color:var(--clay);font-weight:600">' + esc(t2('nbDeadlineSoon', { days: left, date: fmtDate(lang, found.deadline) })) + '</p>';
-        else deadlineHtml = '<p class="hint">' + esc(t2('nbDeadlineOk', { days: left, date: fmtDate(lang, found.deadline) })) + '</p>';
+        if (left < 0) deadlineHtml = '<p class="hint nb-deadline bad">' + esc(t2('nbDeadlinePassed', { date: fmtDate(lang, found.deadline) })) + '</p>';
+        else if (left <= 30) deadlineHtml = '<p class="hint nb-deadline warn">' + esc(t2('nbDeadlineSoon', { days: left, date: fmtDate(lang, found.deadline) })) + '</p>';
+        else deadlineHtml = '<p class="hint nb-deadline ok">' + esc(t2('nbDeadlineOk', { days: left, date: fmtDate(lang, found.deadline) })) + '</p>';
+      } else {
+        deadlineHtml = '<p class="hint">' + esc(t2('nbDeadlineMissing')) + '</p>';
       }
       var items = found.list.map(function (f) {
         var cls = f.level === 'bad' ? 'finding bad' : (f.level === 'warn' ? 'finding warn' : 'finding info');
         return '<li class="' + cls + '"><p>' + esc(f.text) + '</p>' +
-          '<p class="rule">' + esc(t2('nbRule')) + ': ' + esc(f.rule) +
+          '<p class="rule">' + esc(t2('nbRule')) + ': <span dir="ltr">' + esc(f.rule) + '</span> ' +
           ' · <a href="' + f.url + '" target="_blank" rel="noopener">gesetze-im-internet.de</a></p></li>';
       }).join('');
       findingsHtml =
         '<div class="card"><h2>' + esc(t2('nbFindings')) + '</h2>' +
-          (found.list.length ? '<ul class="findings">' + items + '</ul>' : '<p class="hint">' + esc(t2('nbNoFindings')) + '</p>') +
           deadlineHtml +
+          (found.list.length ? '<ul class="findings">' + items + '</ul>' : '<p class="hint">' + esc(t2('nbNoFindings')) + '</p>') +
           '<p class="hint" style="margin-top:12px">' + esc(t2('nbVerify')) + '</p>' +
         '</div>' +
         '<div class="card"><h2>' + esc(t2('nbLetter')) + '</h2>' +
@@ -514,7 +659,9 @@
       '<div class="card">' +
         '<h2>' + esc(t2('nbLines')) + '</h2>' +
         '<p class="hint" style="margin-top:0;margin-bottom:10px">' + esc(t2('nbLinesHint')) + '</p>' +
+        '<p class="hint nb-legend">' + esc(t2('nbLegend')) + '</p>' +
         rows +
+        '<p class="nb-sum">' + esc(t2('nbSumLine', { sum: nf(lang, found.sum) })) + '</p>' +
         '<div class="grid2" style="margin-top:12px">' +
           '<label class="field"><span class="field-label">' + esc(t2('nbHeatShare')) + '</span>' +
             '<input data-num id="nbHeatShare" type="text" inputmode="decimal" value="' + (st.heatShare === undefined ? '' : st.heatShare) + '">' +
@@ -531,6 +678,17 @@
   }
 
   /* ---------------- pension gap ---------------- */
+
+  // what each missing year costs on its own, and what buying that year back takes
+  function rvYears(lang, t2, gaps, yearEuro, buyCost) {
+    var n = Math.max(0, Math.min(10, Math.round(gaps)));
+    var rows = '';
+    for (var i = 1; i <= n; i++) {
+      rows += '<li><span>' + esc(t2('rvYearN', { n: i })) + '</span>' +
+        '<span dir="ltr">\u2212' + nf(lang, i * yearEuro) + ' \u20ac \u00b7 ' + nf(lang, i * buyCost, 0) + ' \u20ac</span></li>';
+    }
+    return rows;
+  }
 
   function renderPension(ctx) {
     var lang = ctx.lang, st = ctx.state, t2 = function (k, v) { return t(lang, k, v); };
@@ -552,14 +710,17 @@
           '<li><span>' + esc(t2('rvPoints')) + '</span><span dir="ltr">' + nf(lang, points, 2) + ' EP</span></li>' +
           '<li><span>' + esc(t2('rvYearValue')) + '</span><span dir="ltr">+' + nf(lang, yearEP, 3) + ' EP</span></li>' +
           '<li><span>' + esc(t2('rvBuyCost')) + '</span><span dir="ltr">' + nf(lang, buyCost) + ' €</span></li>' +
-          '<li><span>' + esc(t2('rvEarly', { months: early })) + '</span><span dir="ltr">−' + nf(lang, earlyCut * 100, 1) + ' %</span></li>' +
+          (early > 0 ? '<li><span>' + esc(t2('rvEarly', { months: early })) + '</span><span dir="ltr">−' + nf(lang, earlyCut * 100, 1) + ' %</span></li>' : '') +
         '</ul>' +
         '<p class="hint">' + esc(t2('rvPointsHint', { rentenwert: nf(lang, RENTENWERT) })) + '</p>' +
         '<p class="hint">' + esc(t2('rvYearValueHint', { points: nf(lang, yearEP, 3), euro: nf(lang, yearEuro) })) + '</p>' +
         '<p class="hint">' + esc(t2('rvBuyCostHint', { cost: nf(lang, buyCost, 0), min: nf(lang, FREIWILLIG_MIN), max: nf(lang, FREIWILLIG_MAX) })) + '</p>' +
-        '<p class="hint">' + esc(t2('rvEarlyHint', { pct: nf(lang, earlyCut * 100, 1) })) + '</p>' +
+        (early > 0 ? '<p class="hint">' + esc(t2('rvEarlyHint', { pct: nf(lang, earlyCut * 100, 1) })) + '</p>' : '') +
         (gaps > 0 ? '<p class="hint"><b>' + esc(t2('rvGapCost')) + ':</b> ' +
-          esc(t2('rvGapCostHint', { years: gaps, euro: nf(lang, yearEuro), total: nf(lang, gapEuro), year: nf(lang, gapYear, 0) })) + '</p>' : '') +
+          esc(t2('rvGapCostHint', { years: gaps, euro: nf(lang, yearEuro), total: nf(lang, gapEuro), year: nf(lang, gapYear, 0) })) + '</p>' +
+          '<h3 class="sub-h">' + esc(t2('rvYearTable')) + '</h3>' +
+          '<p class="hint" style="margin-top:0">' + esc(t2('rvYearHead')) + '</p>' +
+          '<ul class="trail rv-years">' + rvYears(lang, t2, gaps, yearEuro, buyCost) + '</ul>' : '') +
         '<p class="hint" style="margin-top:10px;font-size:11px">' + esc(t2('rvSrc')) + '</p>' +
       '</div>'
       : '<div class="card"><p class="hint">' + esc(t2('rvNoInput')) + '</p></div>';
@@ -584,7 +745,7 @@
         '<button class="primary" id="rvCalc" style="margin-bottom:0">' + esc(t2('rvCalc')) + '</button>' +
       '</div>' +
       out +
-      '<p class="disclaimer">' + esc(t2('disc')) + '</p>' +
+      '<p class="disclaimer">' + esc(t2('discRv')) + '</p>' +
     '</section>';
   }
 
@@ -632,6 +793,7 @@
     renderPension: renderPension,
     renderTools: renderTools,
     nbFindings: nbFindings,
+    refreshNbRow: refreshNbRow,
     objectionLetter: objectionLetter,
     NB_ITEMS: NB_ITEMS,
     constants: { RENTENWERT: RENTENWERT, DURCHSCHNITT: DURCHSCHNITT, PUNKT_KOSTEN: PUNKT_KOSTEN }
