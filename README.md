@@ -85,12 +85,37 @@ browser, system and screen width, with no way to link one total to another or to
   so that one open can count twice. GoatCounter's own session handling keeps the visitor count
   right; the pageview count can be one high on the day of a deploy.
 
+## Long-term care: age, children, and the childless surcharge
+
+The care insurance rate (§ 55 Abs. 3 SGB XI) is not one number, so the salary screen asks three
+separate things and the maths receives them separately:
+
+- **Alter in Jahren** (age). The 0,6-point surcharge for childless members starts only after the
+  month in which a member turns 23, so nobody aged 22 or younger pays it. At exactly 23 the app
+  applies the surcharge and says on screen that the birthday month itself is the one exception.
+- **Kinder unter 25** (children under 25). From the second child up to the fifth the employee
+  share drops 0,25 points per child, 1,0 point at most. A child who is 25 or older does not count
+  for the discount.
+- **Auch Kinder über 25** (also children over 25). A parent never pays the childless surcharge,
+  however old the children are (Satz 3), but gets no discount for them either. Without this
+  switch the app cannot tell a childless person from a parent of grown-up children.
+
+A record saved by v19 or v20 keeps working: its `kids` key is read as the number of children
+under 25, and the age field starts empty rather than at a guessed value. While it is empty the
+surcharge stays applied exactly as v19 and v20 applied it, so every saved month shows the same
+figures as before, and the screen says the age is missing. Type an age and the real rule applies
+and the warning goes away.
+The breakdown row for care insurance carries § 55 SGB XI, and the Wissen screen states the full
+rule, the Saxony employee share (§ 58 Abs. 3 SGB XI) and what is not covered.
+
 ## What it deliberately does not do
 
 - No Minijob, no Übergangsbereich (603.01–2,000 €/month) arithmetic: those ranges show a warning
   instead of a wrong number.
 - No private health insurance (PKV), no factor method (IV/IV mit Faktor), no one-off payments,
   no company car, no registered tax allowances.
+- No exemption from the childless surcharge for military or civilian service, Grundsicherung or
+  a birth year before 1940: the app assumes a normally employed member.
 - No bank connection. Nothing is read from or written to any account.
 - No per-person tracking. The counter cannot tell one visitor from another, so there are no
   sessions across days, no profiles and no funnels. "How many came back" is answered by daily

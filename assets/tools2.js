@@ -63,14 +63,21 @@
     return d.toLocaleDateString(lang === 'de' ? 'de-DE' : (lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'),
       { day: 'numeric', month: 'short', year: 'numeric' });
   }
+  // Same three answers the salary screen sends: children under 25, parent
+  // status and age. § 55 Abs. 3 SGB XI needs all three.
   function salaryOpts(state) {
     var s = state.salary || {};
+    var under25 = pz(s.kids);
+    var age = (s.age === null || s.age === undefined || s.age === '') ? null : Number(s.age);
+    if (age !== null && (!isFinite(age) || age < 0 || age > 120)) age = null;
     return {
       steuerklasse: pz(s.stkl) || 1,
       bundesland: s.land || 'NW',
       kirche: !!s.kirche,
-      children: pz(s.kids),
-      childrenUnder25: pz(s.kids),
+      children: under25,
+      childrenUnder25: under25,
+      isParent: under25 > 0 || !!s.kidsOld,
+      age: age === null ? null : Math.floor(age),
       zusatzbeitrag: pz(s.zusatz) / 100
     };
   }

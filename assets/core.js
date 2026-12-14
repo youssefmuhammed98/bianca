@@ -40,7 +40,8 @@
     kvReduced: 0.14,          // § 243 SGB V (used inside the Vorsorgepauschale)
     zusatzDefault: 0.029,     // BMG Bekanntmachung 07.11.2025, BAnz AT 10.11.2025 B7
     pvGeneral: 0.036,         // § 55 Abs. 1 SGB XI via Verordnung, since 01.01.2025
-    pvChildless: 0.006,       // § 55 Abs. 3 SGB XI
+    pvChildless: 0.006,       // § 55 Abs. 3 Satz 1 SGB XI
+    pvChildlessAge: 23,       // § 55 Abs. 3 Satz 1 SGB XI: surcharge from the month after the 23rd birthday
     pvChildDiscount: 0.0025,  // § 55 Abs. 3 Satz 4 SGB XI, 2nd to 5th child under 25
     pvSaxonyEmployee: 0.023,  // § 58 Abs. 3 SGB XI
     rv: 0.186,                // § 158 SGB VI, unchanged since 2018
@@ -187,11 +188,25 @@
     return 2 * tariff(half);
   }
 
+  // § 55 Abs. 3 SGB XI. Three different facts decide the employee rate, so
+  // they come in as three separate inputs instead of one child count:
+  //   isParent        Satz 3: parents never pay the childless surcharge, and
+  //                   that holds however old their children are
+  //   childrenUnder25 Satz 4 und 5: 0,25 points less for the 2nd to the 5th
+  //                   child under 25; a child who is 25 or older does not count
+  //   age             Satz 1: the surcharge starts after the month in which the
+  //                   member turns 23, so nobody aged 22 or younger pays it
+  // § 58 Abs. 1: the surcharge is the employee's alone. § 58 Abs. 3: in Saxony
+  // the employee share is 2,3 instead of 1,8 points, and the surcharge and the
+  // discount apply on top of that share as they do everywhere else.
   function pvEmployeeRate(opts) {
-    var children = Math.max(0, opts.children || 0);
-    var under25 = opts.childrenUnder25 === undefined ? children : opts.childrenUnder25;
+    var under25 = Math.max(0, opts.childrenUnder25 === undefined ? (opts.children || 0) : opts.childrenUnder25);
+    var isParent = opts.isParent === undefined ? under25 > 0 : !!opts.isParent;
+    var age = (opts.age === undefined || opts.age === null || !isFinite(opts.age)) ? null : Number(opts.age);
     var rate = opts.bundesland === 'SN' ? PARAMS.pvSaxonyEmployee : PARAMS.pvGeneral / 2;
-    if (children === 0) rate += PARAMS.pvChildless;
+    // With no age the surcharge is the rule for adults; the screen says the age
+    // is missing instead of guessing silently.
+    if (!isParent && (age === null || age >= PARAMS.pvChildlessAge)) rate += PARAMS.pvChildless;
     var discounted = Math.min(Math.max(0, under25 - 1), 4); // 2nd to 5th child
     rate -= PARAMS.pvChildDiscount * discounted;
     return rate;
@@ -310,6 +325,8 @@
       kirche: !!input.kirche,
       children: input.children || 0,
       childrenUnder25: input.childrenUnder25 === undefined ? (input.children || 0) : input.childrenUnder25,
+      isParent: input.isParent,
+      age: input.age,
       zusatzbeitrag: input.zusatzbeitrag === undefined ? PARAMS.zusatzDefault : input.zusatzbeitrag,
       freibetragJahr: input.freibetragJahr || 0
     };

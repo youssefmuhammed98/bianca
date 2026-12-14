@@ -56,7 +56,7 @@
     return {
       lang: 'ar',
       tab: 'salary',
-      salary: { gross: 3500, stkl: 1, land: 'NW', kirche: false, kids: 0, zusatz: 2.9 },
+      salary: { gross: 3500, stkl: 1, land: 'NW', kirche: false, kids: 0, kidsOld: false, age: null, zusatz: 2.9 },
       extra: 0,
       bills: [],
       entries: [],
@@ -220,14 +220,42 @@
 
   /* ---------------- maths ---------------- */
 
+  // § 55 Abs. 3 SGB XI asks three separate questions, so the state carries
+  // three separate answers: kids (children under 25, the saved key from v19 on),
+  // kidsOld (a parent whose children are older, which removes the surcharge but
+  // gives no discount) and age (the surcharge starts after the 23rd birthday).
+  function kidsUnder25() { return Math.max(0, Number(S.salary.kids) || 0); }
+
+  function userAge() {
+    var a = S.salary.age;
+    if (a === null || a === undefined || a === '') return null;
+    var n = Number(a);
+    if (!isFinite(n) || n < 0 || n > 120) return null;
+    return Math.floor(n);
+  }
+
+  function isParent() { return kidsUnder25() > 0 || !!S.salary.kidsOld; }
+
+  // the field holds text that cannot be read as an age: keep it, show it back
+  function ageBad() { return typeof S.salary.age === 'string' && S.salary.age.trim() !== ''; }
+
+  function ageFieldValue() {
+    if (ageBad()) return S.salary.age;
+    var a = userAge();
+    return a === null ? '' : String(a);
+  }
+
   function result() {
+    var under25 = kidsUnder25();
     return core.computeSalary({
       grossMonthly: Number(S.salary.gross) || 0,
       steuerklasse: Number(S.salary.stkl) || 1,
       bundesland: S.salary.land,
       kirche: !!S.salary.kirche,
-      children: Number(S.salary.kids) || 0,
-      childrenUnder25: Number(S.salary.kids) || 0,
+      children: under25,
+      childrenUnder25: under25,
+      isParent: isParent(),
+      age: userAge(),
       zusatzbeitrag: (Number(S.salary.zusatz) || 0) / 100
     });
   }
@@ -482,8 +510,14 @@
           '<label class="field"><span class="field-label">' + esc(t('salary.state')) + '</span><select id="land">' + landOptions + '</select></label>' +
           '<div class="field row"><div><span class="field-label">' + esc(t('salary.church')) + '</span><p class="hint">' + esc(t('salary.churchHint')) + '</p></div>' +
             '<label class="switch"><input type="checkbox" id="kirche"' + (S.salary.kirche ? ' checked' : '') + '><span></span></label></div>' +
+          '<label class="field"><span class="field-label">' + esc(t('salary.age')) + '</span>' +
+            '<input id="age" type="text" inputmode="numeric" maxlength="3" value="' + esc(ageFieldValue()) + '">' +
+            '<p class="hint fielderr" id="ageErr"' + (ageBad() ? '' : ' hidden') + '>' + (ageBad() ? esc(t('err.number')) : '') + '</p>' +
+            '<p class="hint">' + esc(t('salary.ageHint')) + '</p></label>' +
           '<div class="field row"><div><span class="field-label">' + esc(t('salary.kids')) + '</span><p class="hint">' + esc(t('salary.kidsHint')) + '</p></div>' +
             '<div class="stepper"><button type="button" id="kidsMinus" aria-label="−">−</button><span id="kidsValue">' + (Number(S.salary.kids) || 0) + '</span><button type="button" id="kidsPlus" aria-label="+">+</button></div></div>' +
+          '<div class="field row"><div><span class="field-label">' + esc(t('salary.kidsOld')) + '</span><p class="hint">' + esc(t('salary.kidsOldHint')) + '</p></div>' +
+            '<label class="switch"><input type="checkbox" id="kidsOld"' + (S.salary.kidsOld ? ' checked' : '') + '><span></span></label></div>' +
           '<label class="field"><span class="field-label">' + esc(t('salary.zusatz')) + '</span>' +
             '<div class="money-input small"><input data-num id="zusatz" type="text" inputmode="decimal" value="' + esc(fval('zusatz', S.salary.zusatz)) + '"><span class="suffix">%</span></div>' +
             '<p class="hint fielderr" id="zusatzErr"' + (S.raw.zusatz ? '' : ' hidden') + '>' + (S.raw.zusatz ? esc(t('err.number')) : '') + '</p>' +
@@ -587,6 +621,10 @@
       if (r.flags.minijob && r.monthly.gross > 0) msgs.push(t('warn.minijob'));
       if (r.flags.uebergangsbereich) msgs.push(t('warn.uebergang'));
       if (r.flags.bbgKvReached || r.flags.bbgRvReached) msgs.push(t('warn.bbg'));
+      // § 55 Abs. 3 Satz 1: the surcharge starts after the month of the 23rd
+      // birthday, so at 23 the birthday month itself is the one open case.
+      if (userAge() === null && !isParent()) msgs.push(t('warn.ageMissing'));
+      else if (userAge() === core.PARAMS.pvChildlessAge && !isParent()) msgs.push(t('warn.pv23'));
       warnCard.hidden = msgs.length === 0;
       warnText.textContent = msgs.join(' ');
     }
@@ -662,10 +700,21 @@
     if (land) land.addEventListener('change', function () { S.salary.land = land.value; render(); });
     var kirche = document.getElementById('kirche');
     if (kirche) kirche.addEventListener('change', function () { S.salary.kirche = kirche.checked; render(); });
+    var ageEl = document.getElementById('age');
+    if (ageEl) ageEl.addEventListener('input', function () {
+      var raw = String(ageEl.value || '').trim();
+      var v = core.parseNum(raw);
+      if (raw === '') { S.salary.age = null; fieldErr('ageErr', ''); }
+      else if (!isFinite(v) || v < 0 || v > 120) { S.salary.age = raw; fieldErr('ageErr', t('err.number')); }
+      else { S.salary.age = Math.floor(v); fieldErr('ageErr', ''); }
+      updateNumbers(); save();
+    });
     var minus = document.getElementById('kidsMinus');
     var plus = document.getElementById('kidsPlus');
     if (minus) minus.addEventListener('click', function () { S.salary.kids = Math.max(0, (Number(S.salary.kids) || 0) - 1); render(); });
     if (plus) plus.addEventListener('click', function () { S.salary.kids = Math.min(8, (Number(S.salary.kids) || 0) + 1); render(); });
+    var kidsOld = document.getElementById('kidsOld');
+    if (kidsOld) kidsOld.addEventListener('change', function () { S.salary.kidsOld = kidsOld.checked; render(); });
   }
 
   /* ---------------- 2. spending ---------------- */
@@ -1005,7 +1054,8 @@
     ['Sozialversicherungsrechengrößen 2026', 'SVBezGrV 2026', 'https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungs-rechengroessenverordnung-2026.html'],
     ['Beitragssätze Krankenversicherung 2026', 'BMG', 'https://www.bundesgesundheitsministerium.de/beitraege/seite'],
     ['Durchschnittlicher Zusatzbeitrag 2026', 'BAnz AT 10.11.2025 B7', 'https://www.bundesanzeiger.de/pub/publication/oUJYVk8GYRXybnb9Y4h/content/oUJYVk8GYRXybnb9Y4h/BAnz%20AT%2010.11.2025%20B7.pdf'],
-    ['Pflegeversicherung', '§ 55 SGB XI', 'https://www.gesetze-im-internet.de/sgb_11/__55.html'],
+    ['Pflegeversicherung, Kinderlosenzuschlag', '§ 55 SGB XI', 'https://www.gesetze-im-internet.de/sgb_11/__55.html'],
+    ['Pflegeversicherung, Tragung in Sachsen', '§ 58 SGB XI', 'https://www.gesetze-im-internet.de/sgb_11/__58.html'],
     ['Renten- und Arbeitslosenversicherung', 'DRV', 'https://www.deutsche-rentenversicherung.de/DRV/DE/Experten/Arbeitgeber-und-Steuerberater/summa-summarum/Lexikon/B/beitragssatz'],
     ['Solidaritätszuschlag', 'SolzG 1995 §§ 3–4', 'https://www.gesetze-im-internet.de/solzg_1995/'],
     ['Kirchensteuer 8 % / 9 %', 'Deutsche Bischofskonferenz', 'https://www.dbk.de/themen/kirche-und-geld/kirchensteuer'],
