@@ -158,8 +158,13 @@
     var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
     return d.toLocaleDateString(DATE_LOCALE[S.lang], { day: 'numeric', month: 'short' });
   }
+  var MONTH_ABBR = {
+    ar: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'],
+    en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    de: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
+  };
   function monthShort(m) {
-    return new Date(2026, m, 1).toLocaleDateString(DATE_LOCALE[S.lang], { month: 'narrow' });
+    return (MONTH_ABBR[S.lang] || MONTH_ABBR.en)[m];
   }
 
   /* ---------------- maths ---------------- */
@@ -282,7 +287,7 @@
     Array.prototype.forEach.call(langSwitch.children, function (b) {
       b.classList.toggle('is-on', b.dataset.lang === S.lang);
     });
-    var active = (S.tab === 'nebenkosten' || S.tab === 'pension') ? 'tools' : S.tab;
+    var active = (S.tab === 'nebenkosten' || S.tab === 'pension' || S.tab === 'tax') ? 'tools' : S.tab;
     tabbar.innerHTML = TABS.map(function (tab) {
       var on = active === tab[0];
       return '<button role="tab" class="tab' + (on ? ' is-on' : '') + '" data-screen="' + tab[0] + '" aria-selected="' + on + '">' +
@@ -294,6 +299,7 @@
     else if (S.tab === 'tools') app.innerHTML = MOD.renderTools({ lang: S.lang, state: S });
     else if (S.tab === 'nebenkosten') { app.innerHTML = MOD.renderNebenkosten({ lang: S.lang, state: S.nb }); bindModules(); }
     else if (S.tab === 'pension') { app.innerHTML = MOD.renderPension({ lang: S.lang, state: S.rv }); bindModules(); }
+    else if (S.tab === 'tax') { app.innerHTML = window.AUSKOMMEN_TAXUI.render({ lang: S.lang, state: S }); }
     else renderLaw();
     save();
   }

@@ -8,7 +8,9 @@
     ar: {
       back: 'رجوع',
       tools: 'الأدوات',
-      toolsSub: 'حاجتين بيوجعوا كل شهر في ألمانيا: كشف المصاريف، والمعاش.',
+      toolsSub: 'تلات أدوات: كشف المصاريف، فرق المعاش، وبنود الضريبة لعام 2026.',
+      taxName: 'روافع الضريبة 2026',
+      taxTag: 'Steuerhebel',
       nbName: 'فحص كشف المصاريف',
       nbTag: 'Nebenkostenabrechnung',
       nbWhat: 'تحط بنود الكشف بإيدك، والتطبيق يقولك البند مسموح ولا لأ، والقسمة صح ولا غلط، وميعاد الاعتراض لسه مفتوح ولا لأ. من غير ما ترفع الورقة لأي حد.',
@@ -69,12 +71,16 @@
       rvArith: 'الحساب بالتفصيل',
       rvNoInput: 'اكتب معاشك المتوقع الأول.',
       rvSrc: 'المصادر: aktueller Rentenwert ٤٢٫٥٢ € (من ١.٧.٢٠٢٦)، متوسط الدخل ٢٠٢٦ ٥١٬٩٤٤ €، سعر النقطة ٩٬٦٦١٫٥٨ €، الحد الأدنى والأقصى للمساهمة الاختيارية ١١٢٫١٦ و١٬٥٧١٫٧٠ € في الشهر — كلها من Deutsche Rentenversicherung.',
-      disc: 'ده فحص للقواعد مش حكم قانوني، ومش استشارة. القرار النهائي للمحامي أو جمعية المستأجرين.'
+      disc: 'ده فحص للقواعد مش حكم قانوني، ومش استشارة. القرار النهائي للمحامي أو جمعية المستأجرين.',
+      discNb: 'فحص للقواعد، وليس حكمًا قضائيًا. ما يجوز تحميله عليك في حالتك يقرره محامٍ أو جمعية المستأجرين.',
+      discTax: 'المنطق التشريعي: هذه البنود قائمة. يمكنك المطالبة إذا تحققت شروطها. ومصلحة الضرائب تفحص كل حالة على حدة.'
     },
     en: {
       back: 'Back',
       tools: 'Tools',
-      toolsSub: 'Two things that hurt every month in Germany: the service-charge statement, and the pension.',
+      toolsSub: 'Three tools: the service-charge statement, the pension gap, and the 2026 tax items.',
+      taxName: 'Tax levers 2026',
+      taxTag: 'Steuerhebel',
       nbName: 'Service-charge check',
       nbTag: 'Nebenkostenabrechnung',
       nbWhat: 'Type in the lines of your statement. The app says whether an item may be charged, whether the split is allowed, and whether you can still object. Nothing is uploaded.',
@@ -135,12 +141,16 @@
       rvArith: 'The arithmetic, openly',
       rvNoInput: 'Enter your projected pension first.',
       rvSrc: 'Sources: pension point value 42.52 € (from 1 July 2026), average income 2026 of 51,944 €, one point costs 9,661.58 €, voluntary contributions 112.16 to 1,571.70 € a month, all from the Deutsche Rentenversicherung.',
-      disc: 'A rule check, not a legal ruling, and not advice. The final call belongs to a lawyer or the tenants association.'
+      disc: 'A rule check, not a legal ruling, and not advice. The final call belongs to a lawyer or the tenants association.',
+      discNb: 'A rule check, not a legal ruling. Whether an item may be charged in your case is for a lawyer or the tenants association to decide.',
+      discTax: 'The legislator provides for these items. You can claim them if the conditions are met. The tax office decides each case on its own facts.'
     },
     de: {
       back: 'Zurück',
       tools: 'Werkzeuge',
-      toolsSub: 'Zwei Dinge, die jeden Monat wehtun: die Nebenkostenabrechnung und die Rente.',
+      toolsSub: 'Drei Werkzeuge: Nebenkostenabrechnung, Rentenlücke und die Steuerposten für 2026.',
+      taxName: 'Steuerhebel 2026',
+      taxTag: '40 Posten mit Quelle',
       nbName: 'Nebenkosten prüfen',
       nbTag: 'Nebenkostenabrechnung',
       nbWhat: 'Sie tippen die Zeilen Ihrer Abrechnung ein. Die App sagt, ob eine Position umlagefähig ist, ob der Schlüssel zulässig ist und ob die Widerspruchsfrist noch läuft. Nichts wird hochgeladen.',
@@ -201,7 +211,9 @@
       rvArith: 'Die Rechnung, offen',
       rvNoInput: 'Bitte zuerst die voraussichtliche Rente eintragen.',
       rvSrc: 'Quellen: aktueller Rentenwert 42,52 € (ab 1.7.2026), Durchschnittsentgelt 2026 51.944 €, ein Punkt kostet 9.661,58 €, freiwillige Beiträge 112,16 bis 1.571,70 € monatlich, alles Deutsche Rentenversicherung.',
-      disc: 'Eine Regelprüfung, kein Rechtsurteil und keine Beratung. Die Entscheidung liegt beim Anwalt oder Mieterverein.'
+      disc: 'Eine Regelprüfung, kein Rechtsurteil und keine Beratung. Die Entscheidung liegt beim Anwalt oder Mieterverein.',
+      discNb: 'Eine Regelprüfung, kein Rechtsurteil. Ob ein Posten in Ihrem Fall nicht berechnet werden darf, entscheidet der Mieterverein oder ein Anwalt.',
+      discTax: 'Der Gesetzgeber sieht vor, dass diese Posten gelten. Sie können geltend machen, wenn die Voraussetzungen erfüllt sind. Das Finanzamt prüft im Einzelfall.'
     }
   };
 
@@ -424,8 +436,9 @@
 
     var rows = NB_ITEMS.map(function (item) {
       var val = st.lines && st.lines[item.id] !== undefined ? st.lines[item.id] : '';
+      var chosen = (st.keys && st.keys[item.id]) || item.key;
       var keySel = '<select class="nb-key" data-nbkey="' + item.id + '">' + KEYS.map(function (k) {
-        var sel = (st.keys && st.keys[item.id] === k) ? ' selected' : '';
+        var sel = chosen === k ? ' selected' : '';
         return '<option value="' + k + '"' + sel + '>' + esc(KEY_LABEL[k][lang] || KEY_LABEL[k].en) + '</option>';
       }).join('') + '</select>';
       return '<div class="nb-row">' +
@@ -585,7 +598,14 @@
         '<span class="ttag">' + esc(t2('rvTag')) + '</span></span>' +
         '<span class="chev">›</span>' +
       '</button>' +
-      '<p class="disclaimer">' + esc(t2('disc')) + '</p>' +
+      '<button class="toolcard" data-go="tax">' +
+        '<span class="ticon">\u00a7\u20ac</span>' +
+        '<span class="tbody"><span class="tname">' + esc(t2('taxName')) + '</span>' +
+        '<span class="ttag">' + esc(t2('taxTag')) + '</span></span>' +
+        '<span class="chev">\u203a</span>' +
+      '</button>' +
+      '<p class="disclaimer">' + esc(t2('discNb')) + '</p>' +
+      '<p class="disclaimer" style="margin-top:-10px">' + esc(t2('discTax')) + '</p>' +
     '</section>';
   }
 

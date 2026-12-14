@@ -410,10 +410,10 @@ html[dir="ltr"] .switch input:checked + span::after { transform: translateX(20px
 .bill .paid.on { background: var(--sage); border-color: var(--sage); color: #fff; }
 
 /* ---------------- month stats ---------------- */
-.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-.stat { background: var(--paper-2); border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 11px 12px; }
-.stat small { display: block; font-size: 11px; color: var(--mute); margin-bottom: 3px; }
-.stat strong { font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap; }
+.stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.stat { background: var(--paper-2); border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 11px 12px; min-width: 0; }
+.stat small { display: block; font-size: 10.5px; color: var(--mute); margin-bottom: 3px; line-height: 1.3; }
+.stat strong { font-size: 13.5px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; display: block; overflow-wrap: break-word; line-height: 1.35; }
 
 .progress { height: 8px; background: var(--line-2); border-radius: 99px; overflow: hidden; }
 .progress span { display: block; height: 100%; width: 0; background: var(--sage); border-radius: 99px; transition: width 0.35s ease; }
@@ -433,7 +433,7 @@ html[dir="ltr"] .switch input:checked + span::after { transform: translateX(20px
 .yearbars .col i { display: block; background: var(--line-2); border-radius: 3px 3px 0 0; min-height: 2px; }
 .yearbars .col.on i { background: var(--pine-2); }
 .yearbars .col.current i { background: var(--brass); }
-.yearlabels { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; font-size: 10px; color: var(--mute); text-align: center; }
+.yearlabels { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; font-size: 8.5px; letter-spacing: 0; color: var(--mute); text-align: center; }
 
 .table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .table th, .table td { padding: 8px 6px; border-bottom: 1px solid var(--line-2); text-align: start; }
@@ -563,3 +563,35 @@ html[dir="rtl"] .nb-key { padding-inline-start: 10px; padding-inline-end: 10px; 
 .toolcard .ttag { font-size: 11.5px; color: var(--mute); }
 
 .backrow { padding: 8px 0 4px; font-size: 13px; font-weight: 600; color: var(--pine-2); }
+
+/* ---- tax levers screen ---- */
+.txmech h3 { margin: 0 0 8px; font-size: 14px; }
+.txmech p { margin: 0 0 10px; font-size: 13px; line-height: 1.65; }
+.txmech p:last-child { margin-bottom: 0; }
+.txlegal { padding: 10px 12px; border-inline-start: 3px solid var(--accent, #c8a45c); background: rgba(200,164,92,.10); border-radius: 8px; font-weight: 500; }
+.txrow { border-bottom: 1px solid var(--line, rgba(128,128,128,.18)); }
+.txrow:last-child { border-bottom: 0; }
+.txrow summary { display: flex; align-items: center; gap: 8px; padding: 10px 2px; cursor: pointer; list-style: none; }
+.txrow summary::-webkit-details-marker { display: none; }
+.txnum { flex: 0 0 auto; min-width: 20px; font-size: 11px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.txname { flex: 1 1 auto; font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+.txbadge { flex: 0 0 auto; font-size: 11px; color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.txchev { flex: 0 0 auto; color: var(--mute); font-size: 14px; transition: transform .15s; }
+.txrow[open] .txchev { transform: rotate(90deg); }
+[dir="rtl"] .txrow[open] .txchev { transform: rotate(-90deg); }
+.txdetail { padding: 2px 2px 12px; }
+.txkv { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.55; padding: 3px 0; }
+.txkv span { flex: 0 0 74px; color: var(--mute); }
+.txkv b { flex: 1 1 auto; font-weight: 500; }
+.txflag { margin: 8px 0 0; font-size: 12px; line-height: 1.55; padding: 8px 10px; border-radius: 8px; background: rgba(200,164,92,.12); }
+.txsrc { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--accent, #c8a45c); text-decoration: none; }
+.txgroup { margin: 16px 0 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.txdate { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line, rgba(128,128,128,.14)); }
+.txdate:last-of-type { border-bottom: 0; }
+.txdays { flex: 0 0 auto; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; background: rgba(200,164,92,.16); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.txdate .txt { flex: 1 1 auto; font-size: 12.5px; line-height: 1.55; }
+
+/* keep every card row inside the screen in all three languages */
+.card, .grid2 > *, .stat-row > *, .txkv b, .toolcard .tbody { min-width: 0; }
+.grid2 > * { overflow-wrap: anywhere; }
+.txkv b { overflow-wrap: anywhere; }
