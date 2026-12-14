@@ -280,7 +280,6 @@
 
   var app = document.getElementById('app');
   var tabbar = document.getElementById('tabbar');
-  var langSwitch = document.getElementById('langSwitch');
   var appName = document.getElementById('appName');
   var appTag = document.getElementById('appTag');
   var markSlot = document.getElementById('brandMark');
@@ -323,7 +322,7 @@
     appTag.textContent = t('app.tag');
     document.title = BRAND + ' · ' + t('app.tag');
     if (markSlot) markSlot.innerHTML = ICON.scales;
-    Array.prototype.forEach.call(langSwitch.children, function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (b) {
       b.classList.toggle('is-on', b.dataset.lang === S.lang);
     });
     var active = TABS.some(function (tb) { return tb[0] === S.tab; }) ? S.tab : '';
@@ -939,6 +938,11 @@
   function bindContracts() {
     var add = document.getElementById('ctAdd');
     if (!add) return;
+    var startEl = document.getElementById('ctStart');
+    var hint = document.getElementById('ctStartHint');
+    if (startEl && hint) startEl.addEventListener('change', function () {
+      hint.textContent = T2.dateLabel(S.lang, startEl.value || todayKey());
+    });
     add.addEventListener('click', function () {
       var name = (document.getElementById('ctName').value || '').trim().slice(0, 40);
       var start = document.getElementById('ctStart').value || todayKey();
@@ -1002,10 +1006,11 @@
     render();
   });
 
-  langSwitch.addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-lang]');
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-lang]');
     if (!b) return;
     S.lang = b.dataset.lang;
+    save();
     render();
   });
 

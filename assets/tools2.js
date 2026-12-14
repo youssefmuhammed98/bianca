@@ -64,9 +64,30 @@
 
   /* ---------------- menu ---------------- */
 
+  /* line icons, same stroke weight and corner radius as the bottom bar */
+  function svg(inner) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"' +
+      ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  }
+  var MI = {
+    salary: svg('<path d="M15.4 6.4a5.3 5.3 0 1 0 0 11.2"/><path d="M8.6 10.3h6.2"/><path d="M8.6 13.4h6.2"/>'),
+    spend: svg('<path d="M8.6 7h10.8M8.6 12h10.8M8.6 17h10.8"/><circle cx="4.7" cy="7" r="1.15"/><circle cx="4.7" cy="12" r="1.15"/><circle cx="4.7" cy="17" r="1.15"/>'),
+    overview: svg('<rect x="3.7" y="3.7" width="7" height="7" rx="2"/><rect x="13.3" y="3.7" width="7" height="7" rx="2"/><rect x="3.7" y="13.3" width="7" height="7" rx="2"/><rect x="13.3" y="13.3" width="7" height="7" rx="2"/>'),
+    tools: svg('<rect x="3.6" y="8.6" width="16.8" height="10.8" rx="2.6"/><path d="M8.5 8.6V6.8a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.8"/><path d="M3.6 13.6h16.8"/><path d="M11 13.6h2v2.2h-2z"/>'),
+    nebenkosten: svg('<path d="M6.2 3.6h7.6L18.8 8.6V20a1.6 1.6 0 0 1-1.6 1.6H6.2A1.6 1.6 0 0 1 4.6 20V5.2a1.6 1.6 0 0 1 1.6-1.6z"/><path d="M13.6 3.9v4.9h4.9"/><path d="M8 12.4h6.6M8 15.8h4.6"/>'),
+    pension: svg('<path d="M7 3.8h10M7 20.2h10"/><path d="M8.4 3.8v2.7c0 2.2 3.6 3.8 3.6 5.5s-3.6 3.3-3.6 5.5v2.7"/><path d="M15.6 3.8v2.7c0 2.2-3.6 3.8-3.6 5.5s3.6 3.3 3.6 5.5v2.7"/>'),
+    tax: svg('<path d="M6.6 17.4 17.4 6.6"/><circle cx="8.4" cy="8.4" r="2.4"/><circle cx="15.6" cy="15.6" r="2.4"/>'),
+    elterngeld: svg('<circle cx="8.2" cy="6.6" r="2.3"/><path d="M4.6 19.4v-4.6a3.6 3.6 0 0 1 7.2 0v4.6"/><circle cx="16.6" cy="10.6" r="1.8"/><path d="M14 19.4v-2.6a2.6 2.6 0 0 1 5.2 0v2.6"/>'),
+    wunsch: svg('<path d="M2.6 12h5.6"/><path d="m5.8 9.4 2.6 2.6-2.6 2.6"/><path d="M19.4 7.6a6 6 0 1 0 0 8.8"/><path d="M13.2 10.6h6"/><path d="M13.2 13.4h6"/>'),
+    abfindung: svg('<path d="M12.4 3.8H5.9a1.5 1.5 0 0 0-1.5 1.5v13.4a1.5 1.5 0 0 0 1.5 1.5h6.5"/><path d="M12.4 3.8v16.4"/><circle cx="10.3" cy="12" r="0.85"/><path d="M15.2 12h5.4"/><path d="m18.2 9.4 2.4 2.6-2.4 2.6"/>'),
+    minijob: svg('<circle cx="12" cy="12" r="7.6"/><path d="M12 4.4a7.6 7.6 0 0 1 0 15.2z" fill="currentColor" stroke="none"/>'),
+    vertraege: svg('<rect x="3.7" y="5.4" width="16.6" height="15" rx="3"/><path d="M3.7 10.2h16.6M8.2 3v4.2M15.8 3v4.2"/><path d="m8.8 15.6 2.2 2.2 4-4"/>'),
+    law: svg('<path d="M12 3v17"/><path d="M6 20.5h12"/><path d="M4 7h16"/><path d="M7.2 7 4 13.2a3.2 3.2 0 0 0 6.4 0z"/><path d="M16.8 7 13.6 13.2a3.2 3.2 0 0 0 6.4 0z"/>')
+  };
+
   function menuItem(lang, screen, icon, label, tag) {
     return '<button class="toolcard" data-go="' + screen + '">' +
-      '<span class="ticon">' + icon + '</span>' +
+      '<span class="ticon">' + (MI[icon] || '') + '</span>' +
       '<span class="tbody"><span class="tname">' + esc(label) + '</span>' +
       (tag ? '<span class="ttag">' + esc(tag) + '</span>' : '') + '</span>' +
       '<span class="chev">\u203a</span></button>';
@@ -76,11 +97,8 @@
     var lang = ctx.lang;
     var nav = window.AUSKOMMEN_NAV || {};
     function n(k) { return (nav[lang] && nav[lang][k]) || (nav.en && nav.en[k]) || k; }
-    var glyph = { salary: '\u20ac', spend: '\u25a4', overview: '\u25a6', tools: '\u2699', law: '\u2696',
-      nebenkosten: '\u00a7', pension: '\u20ac', tax: '\u00a7\u20ac', elterngeld: '\u263a',
-      wunsch: '\u2197', abfindung: '\u2193', minijob: '\u00bd', vertraege: '\u23f1' };
     var core = ['salary', 'spend', 'overview'].map(function (s) {
-      return menuItem(lang, s, glyph[s], n('nav.' + s), '');
+      return menuItem(lang, s, s, n('nav.' + s), '');
     }).join('');
     var tools = [
       ['tools', 'tools'],
@@ -92,14 +110,22 @@
       if (row[0] === 'nebenkosten' || row[0] === 'pension' || row[0] === 'tax') {
         label = (window.AUSKOMMEN_MODULES ? window.AUSKOMMEN_MODULES.t(lang, row[1]) : t(lang, row[1]));
       }
-      return menuItem(lang, row[0], glyph[row[0]] || '\u00a7', label, '');
+      return menuItem(lang, row[0], row[0], label, '');
     }).join('');
-    var law = menuItem(lang, 'law', glyph.law, n('nav.law'), '');
+    var law = menuItem(lang, 'law', 'law', n('nav.law'), '');
 
+    var langs = [['ar', '\u0627\u0644\u0639\u0631\u0628\u064a\u0629'], ['en', 'English'], ['de', 'Deutsch']]
+      .map(function (l) {
+        return '<button type="button" data-lang="' + l[0] + '" class="' + (lang === l[0] ? 'is-on' : '') + '">' + esc(l[1]) + '</button>';
+      }).join('');
     return '<section class="screen is-active">' +
       '<div class="card" style="margin-top:6px">' +
         '<h2 style="margin-bottom:4px">' + esc(t(lang, 'menu')) + '</h2>' +
         '<p class="hint" style="margin-top:0">' + esc(t(lang, 'menuSub')) + '</p>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h3>' + esc(t(lang, 'langTitle')) + '</h3>' +
+        '<div class="segmented three" role="group" aria-label="Language">' + langs + '</div>' +
       '</div>' +
       '<h4 class="txgroup">' + esc(t(lang, 'groupNav')) + '</h4>' + core +
       '<h4 class="txgroup">' + esc(t(lang, 'groupTools')) + '</h4>' + tools +
@@ -344,12 +370,13 @@
       '<div class="card" style="margin-top:6px">' +
         '<h2 style="margin-bottom:4px">' + esc(t(lang, 'ctName')) + '</h2>' +
         '<p class="hint" style="margin-top:0">' + esc(t(lang, 'ctSub')) + '</p>' +
+        '<label class="field"><span>' + esc(t(lang, 'ctStart')) + '</span><input id="ctStart" type="date" value="' + today + '"></label>' +
+        '<p class="hint ctdateline" id="ctStartHint">' + esc(dateLabel(lang, today)) + '</p>' +
         '<div class="grid2">' +
-          '<label class="field"><span>' + esc(t(lang, 'ctStart')) + '</span><input id="ctStart" type="date" value="' + today + '"></label>' +
           '<label class="field"><span>' + esc(t(lang, 'ctMonths')) + '</span><input id="ctMonths" type="number" min="1" step="1" value="12"></label>' +
           '<label class="field"><span>' + esc(t(lang, 'ctNotice')) + '</span><input id="ctNotice" type="number" min="0" step="1" value="4"></label>' +
-          '<label class="chk"><input id="ctAuto" type="checkbox" checked> ' + esc(t(lang, 'ctAuto')) + '</label>' +
         '</div>' +
+        '<label class="chk"><input id="ctAuto" type="checkbox" checked> ' + esc(t(lang, 'ctAuto')) + '</label>' +
         '<label class="field"><span>' + esc(t(lang, 'ctNameLbl')) + '</span><input id="ctName" type="text" maxlength="40" placeholder="' + esc(t(lang, 'ctNamePh')) + '"></label>' +
         '<button class="btn" id="ctAdd">' + esc(t(lang, 'ctAdd')) + '</button>' +
       '</div>' +
@@ -388,6 +415,7 @@
     elterngeld: elterngeld,
     abfindung: abfindung,
     nextDeadline: nextDeadline,
+    dateLabel: dateLabel,
     midijob: midijob
   };
 })();

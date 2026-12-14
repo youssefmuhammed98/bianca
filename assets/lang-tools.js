@@ -1,7 +1,7 @@
 /* Auskommen - menu and the five extra tools. All three languages in one place. */
 window.AUSKOMMEN_T2 = {
   de: {
-    menu: 'Alle Bereiche', menuSub: 'Jeder Bildschirm und jedes Werkzeug an einer Stelle.', close: 'Schließen',
+    langTitle: 'Sprache', menu: 'Alle Bereiche', menuSub: 'Jeder Bildschirm und jedes Werkzeug an einer Stelle.', close: 'Schließen',
     groupNav: 'Die drei Bereiche', groupTools: 'Werkzeuge', groupLaw: 'Recht und Quellen',
     more: 'Alle Werkzeuge im Menü',
     elName: 'Elterngeld', elTag: 'Was nach der Geburt ankommt',
@@ -44,7 +44,7 @@ window.AUSKOMMEN_T2 = {
     src: 'Quelle', estimate: 'Schätzung', decide: 'Die Entscheidung liegt bei der Behörde.'
   },
   ar: {
-    menu: 'كل الأقسام', menuSub: 'كل شاشة وكل أداة في مكان واحد.', close: 'إغلاق',
+    langTitle: 'اللغة', menu: 'كل الأقسام', menuSub: 'كل شاشة وكل أداة في مكان واحد.', close: 'إغلاق',
     groupNav: 'الأقسام الثلاثة', groupTools: 'الأدوات', groupLaw: 'القانون والمصادر',
     more: 'كل الأدوات في القائمة',
     elName: 'بدل الوالدين (Elterngeld)', elTag: 'ما يصل بعد الولادة',
@@ -88,7 +88,7 @@ window.AUSKOMMEN_T2 = {
     src: 'المصدر', estimate: 'تقدير', decide: 'القرار للجهة المختصة.'
   },
   en: {
-    menu: 'All sections', menuSub: 'Every screen and every tool in one place.', close: 'Close',
+    langTitle: 'Language', menu: 'All sections', menuSub: 'Every screen and every tool in one place.', close: 'Close',
     groupNav: 'The three sections', groupTools: 'Tools', groupLaw: 'Law and sources',
     more: 'All tools in the menu',
     elName: 'Parental allowance', elTag: 'What arrives after the birth',
