@@ -73,7 +73,7 @@ window.AUSKOMMEN_LANG.ar = {
   'spend.empty': 'لسه مفيش حاجة متسجلة.',
   'spend.saved': 'اتسجل {amount} € على {cat}.',
   'spend.needAmount': 'اكتب المبلغ الأول.',
-  'spend.privacy': 'البيانات على تليفونك بس، مش مرفوعة على أي سيرفر.',
+  'spend.privacy': 'البيانات على تليفونك بس. بيتعدّ عدد الزيارات بس، من غير كوكيز.',
   'spend.bills': 'الفواتير الشهرية',
   'spend.billsHint': 'الإيجار والكهربا والنت والتأمين · كل حاجة بتتكرر كل شهر.',
   'spend.billsProgress': '{paid} من {total} مدفوعة الشهر ده',

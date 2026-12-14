@@ -73,7 +73,7 @@ window.AUSKOMMEN_LANG.en = {
   'spend.empty': 'Nothing added yet.',
   'spend.saved': 'Added {amount} € to {cat}.',
   'spend.needAmount': 'Enter an amount first.',
-  'spend.privacy': 'Everything stays on your phone. Nothing is uploaded.',
+  'spend.privacy': 'Everything stays on your phone. Only anonymous visits are counted, no cookies.',
   'spend.bills': 'Monthly bills',
   'spend.billsHint': 'Rent, electricity, internet, insurance · anything that comes every month.',
   'spend.billsProgress': '{paid} of {total} paid this month',

@@ -73,7 +73,7 @@ window.AUSKOMMEN_LANG.de = {
   'spend.empty': 'Noch nichts eingetragen.',
   'spend.saved': '{amount} € für {cat} eingetragen.',
   'spend.needAmount': 'Bitte zuerst einen Betrag eingeben.',
-  'spend.privacy': 'Alles bleibt auf diesem Gerät. Nichts wird hochgeladen.',
+  'spend.privacy': 'Alles bleibt auf diesem Gerät. Nur anonyme Zugriffe werden gezählt, ohne Cookies.',
   'spend.bills': 'Monatliche Rechnungen',
   'spend.billsHint': 'Miete, Strom, Internet, Versicherung · alles, was jeden Monat kommt.',
   'spend.billsProgress': '{paid} von {total} bezahlt in diesem Monat',
