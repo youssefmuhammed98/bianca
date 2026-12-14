@@ -163,22 +163,15 @@
     if (!isFinite(n)) return '';
     return String(Math.round(n * 10000) / 10000).replace('.', ',');
   }
-  // A number the way the rest of the app shows it: thousands dots, a comma before
-  // the decimals. The decimals are the ones that were typed, so 3500 reads 3.500
-  // and 1.234,50 keeps its two places.
+  // A number the way every other figure in the app shows it: thousands dots, a
+  // comma before the decimals, and always two decimals once there is a fractional
+  // part - 3500 reads 3.500, 2,9 reads 2,90, 1.234,5 reads 1.234,50.
   function fmtTyped(text) {
     var s = String(text == null ? '' : text).trim();
     if (!s) return '';
     var n = core.parseNum(s);
     if (!isFinite(n)) return s;
-    var dec = 0;
-    var m = s.match(/,([0-9]+)$/);
-    if (m) dec = m[1].length;
-    else {
-      m = s.match(/\.([0-9]+)$/);
-      if (m && !/^[0-9]{1,3}\.[0-9]{3}$/.test(s.replace(/[^0-9.]/g, ''))) dec = m[1].length;
-    }
-    if (dec > 4) dec = 4;
+    var dec = Math.abs(n - Math.round(n)) > 1e-9 ? 2 : 0;
     return n.toLocaleString(NUM_LOCALE[S.lang], { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
   // What a numeric field shows when it is not being edited: the unreadable text
@@ -393,7 +386,19 @@
     save(); render();
   });
 
+  // A blur or change that fires while the DOM is being replaced asks for another
+  // render in the middle of this one; two overlapping innerHTML writes throw
+  // NotFoundError. Queue it instead and run it when this one is finished.
+  var rendering = false;
+  var renderAgain = false;
   function render() {
+    if (rendering) { renderAgain = true; return; }
+    rendering = true;
+    try { renderNow(); } finally { rendering = false; }
+    if (renderAgain) { renderAgain = false; render(); }
+  }
+
+  function renderNow() {
     var rtl = S.lang === 'ar';
     document.documentElement.lang = S.lang;
     document.documentElement.dir = rtl ? 'rtl' : 'ltr';
