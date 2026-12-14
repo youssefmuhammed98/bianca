@@ -18,7 +18,7 @@
   }
   function num(lang, v, dec) {
     if (dec === undefined) dec = 2;
-    return (Number(v) || 0).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US',
+    return (Number(v) || 0).toLocaleString('de-DE',
       { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
   function pct(lang, v, dec) {

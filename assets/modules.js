@@ -135,12 +135,12 @@
       rvBuyCost: 'If you bought that year voluntarily',
       rvBuyCostHint: 'Costs {cost} € once, or {min} to {max} € a month. Only allowed if you are not compulsorily insured (§ 7 SGB VI).',
       rvEarly: 'Retiring {months} months early',
-      rvEarlyHint: 'Cuts the pension by {pct} (0.3 % per month, at most 14.4 %).',
+      rvEarlyHint: 'Cuts the pension by {pct} (0,3 % per month, at most 14,4 %).',
       rvGapCost: 'Your missing years cost',
       rvGapCostHint: '{years} years × {euro} € = {total} € a month, which is {year} € a year.',
       rvArith: 'The arithmetic, openly',
       rvNoInput: 'Enter your projected pension first.',
-      rvSrc: 'Sources: pension point value 42.52 € (from 1 July 2026), average income 2026 of 51,944 €, one point costs 9,661.58 €, voluntary contributions 112.16 to 1,571.70 € a month, all from the Deutsche Rentenversicherung.',
+      rvSrc: 'Sources: pension point value 42,52 € (from 1 July 2026), average income 2026 of 51.944 €, one point costs 9.661,58 €, voluntary contributions 112,16 to 1.571,70 € a month, all from the Deutsche Rentenversicherung.',
       disc: 'A rule check, not a legal ruling, and not advice. The final call belongs to a lawyer or the tenants association.',
       discNb: 'A rule check, not a legal ruling. Whether an item may be charged in your case is for a lawyer or the tenants association to decide.',
       discTax: 'The legislator provides for these items. You can claim them if the conditions are met. The tax office decides each case on its own facts.'
@@ -267,7 +267,7 @@
 
   function nf(lang, v, dec) {
     if (dec === undefined) dec = 2;
-    return (Number(v) || 0).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US',
+    return (Number(v) || 0).toLocaleString('de-DE',
       { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
 

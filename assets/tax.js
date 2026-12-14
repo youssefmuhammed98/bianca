@@ -18,7 +18,7 @@
     });
   }
   function num(lang, v) {
-    return (Number(v) || 0).toLocaleString(lang === 'de' ? 'de-DE' : 'en-US',
+    return (Number(v) || 0).toLocaleString('de-DE',
       { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function row(lang, i) {

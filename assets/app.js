@@ -131,7 +131,7 @@
     return s;
   }
 
-  var NUM_LOCALE = { ar: 'en-US', en: 'en-US', de: 'de-DE' };
+  var NUM_LOCALE = { ar: 'de-DE', en: 'de-DE', de: 'de-DE' };   // one convention in every language: 2.333,25
   var DATE_LOCALE = { ar: 'ar-EG-u-nu-latn', en: 'en-GB', de: 'de-DE' };
 
   function num(v, dec) {
